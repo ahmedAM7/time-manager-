@@ -10,6 +10,21 @@ body {
     background: #f1f4f9;
 }
 
+.dashboard-card {
+    width: 100%;
+    max-width: 540px;
+    padding: 45px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 15px 50px rgba(25, 40, 70, 0.12);
+    color: #1b2b43;
+}
+
+.dashboard-label { color: #3974bc; font-weight: bold; font-size: 12px; letter-spacing: 2px; }
+.dashboard-card h1 { margin: 15px 0; }
+.dashboard-card p { color: #64748b; margin-bottom: 15px; line-height: 1.6; }
+.login-button:disabled { opacity: 0.6; cursor: wait; }
+
 .login-container {
     min-height: 100vh;
     display: flex;

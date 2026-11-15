@@ -1,6 +1,17 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './App.css';
+import { login, request } from './api';
+
+const dashboards = {
+    admin: { title: 'Administrator', description: 'Manage classrooms, teachers, courses, and access.' },
+    responsable: { title: 'Planning Manager', description: 'Manage reservations, availability, and timetables.' },
+    enseignant: { title: 'Teacher', description: 'Consult your timetable and manage your reservations.' },
+};
+
+function navigate(path) {
+    if (window.location.pathname !== path) window.history.replaceState(null, '', path);
+}
 
 function App() {
 
@@ -9,23 +20,89 @@ function App() {
     const [showPassword, setShowPassword] = useState(false);
 
     const [error, setError] = useState('');
-    const [message, setMessage] = useState('');
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        request('/api/user').then((currentUser) => {
+            if (!active) return;
+            setUser(currentUser);
+            navigate(`/dashboard/${currentUser.role}`);
+        }).catch((err) => {
+            if (!active) return;
+            if (err.status !== 401) setError('Unable to reach the server. Please try again.');
+            navigate('/');
+        }).finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
+    }, []);
 
     // Handle form submission
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         setError('');
-        setMessage('');
 
         if (!username.trim() || !password) {
             setError('Please enter your username and password.');
             return;
         }
 
-        // Backend will be connected later
-        setMessage('The login interface is ready. Laravel authentication is not connected yet.');
+        setBusy(true);
+        try {
+            const result = await login(username.trim(), password);
+            setUser(result.user);
+            setPassword('');
+            navigate(`/dashboard/${result.user.role}`);
+        } catch (err) {
+            setError(err.status === 422 ? 'The username or password is incorrect.' :
+                err.status === 429 ? 'Too many attempts. Please try again later.' :
+                'Unable to sign in. Please try again.');
+        } finally {
+            setBusy(false);
+        }
     };
+
+    const handleLogout = async () => {
+        setBusy(true);
+        setError('');
+        try {
+            await request('/api/logout', { method: 'POST' });
+            setUser(null);
+            navigate('/');
+        } catch (err) {
+            if (err.status === 401) {
+                setUser(null);
+                navigate('/');
+            } else {
+                setError('Unable to sign out. Please try again.');
+            }
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    if (loading) return <div className="login-container" role="status">Loading your session…</div>;
+
+    if (user) {
+        const dashboard = dashboards[user.role];
+        return (
+            <main className="login-container">
+                <section className="dashboard-card">
+                    <span className="dashboard-label">TIME MANAGER</span>
+                    <h1>{dashboard ? dashboard.title : 'Account'} dashboard</h1>
+                    <p>Welcome, {user.username}.</p>
+                    <p>{dashboard ? dashboard.description : 'Your account has an unrecognized role.'}</p>
+                    <p>Dashboard features are coming soon.</p>
+                    {error && <div className="error-message" role="alert">{error}</div>}
+                    <button className="login-button" disabled={busy} onClick={handleLogout}>
+                        {busy ? 'Signing out…' : 'Sign out'}
+                    </button>
+                </section>
+            </main>
+        );
+    }
 
     return (
         <div className="login-container">
@@ -132,17 +209,9 @@ function App() {
                                 </div>
                             )}
 
-                            {/* Temporary message */}
-                            {message && (
-                                <div className="success-message" role="status">
-                                    {message}
-                                </div>
-                            )}
-
-
                             {/* Login button */}
-                            <button type="submit" className="login-button">
-                                Sign In
+                            <button type="submit" className="login-button" disabled={busy}>
+                                {busy ? 'Signing in…' : 'Sign In'}
                             </button>
 
                         </form>
