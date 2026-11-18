@@ -53,8 +53,8 @@ class ReservationController extends Controller
         });
 
         return response()->json([
-            'message' => 'Réservation créée avec succès.',
-            'reservation' => $reservation,
-        ], 201);
+    'message' => 'Réservation créée avec succès.',
+    'reservation' => $reservation,
+], 201, [], JSON_UNESCAPED_UNICODE);
     }
 }

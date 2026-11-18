@@ -1,28 +1,34 @@
+
 <?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Api\ReservationController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+// Authentication
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:login');
 
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
-
+// Protected routes
 Route::middleware('auth:sanctum')->group(function () {
+
+    // Current authenticated user
     Route::get('/user', fn (Request $request) => $request->user());
+
+    // Logout
     Route::post('/logout', [AuthController::class, 'logout']);
 
+    // Role-based dashboards
     foreach (['admin', 'responsable', 'enseignant'] as $role) {
         Route::get('/dashboard/'.$role, fn () => response()->json(['role' => $role]))
             ->middleware('role:'.$role);
     }
+
+    // Create a reservation
+    Route::post('/reservations', [
+        ReservationController::class,
+        'store'
+    ]);
+
 });
