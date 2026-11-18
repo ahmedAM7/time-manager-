@@ -25,10 +25,13 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('role:'.$role);
     }
 
+Route::get('/reservations', [ReservationController::class, 'index']);
     // Create a reservation
     Route::post('/reservations', [
         ReservationController::class,
         'store'
     ]);
-
+    
+Route::put('/reservations/{reservation}', [ReservationController::class, 'update']);
+Route::patch('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel']);
 });
