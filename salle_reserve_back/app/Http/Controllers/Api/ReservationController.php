@@ -57,6 +57,30 @@ public function index(Request $request)
             'heure_fin' => 'required|date_format:H:i|after:heure_debut',
         ]);
 
+
+
+$user = $request->user();
+
+if (!in_array($user->role, ['admin', 'responsable', 'enseignant'])) {
+    return response()->json([
+        'message' => 'Accès non autorisé.'
+    ], 403);
+}
+
+if ($user->role === 'enseignant') {
+    $isOwner = \App\Models\Enseignant::where('id', $data['enseignant_id'])
+        ->where('user_id', $user->id)
+        ->exists();
+
+    if (!$isOwner) {
+        return response()->json([
+            'message' => 'Vous ne pouvez réserver que pour vous-même.'
+        ], 403);
+    }
+}
+
+
+
         // 2. Lock the classroom while checking availability
         $reservation = DB::transaction(function () use ($data, $request) {
 

@@ -1,14 +1,18 @@
-
 <?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\SessionAuthController;
 use App\Http\Controllers\Api\ReservationController;
-
+use App\Http\Controllers\Api\SalleController;
 // Authentication
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:login');
+Route::post('/session/login', [SessionAuthController::class, 'login'])
+    ->middleware('throttle:login');
+Route::post('/session/logout', [SessionAuthController::class, 'logout'])
+    ->middleware('auth:web');
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
@@ -19,6 +23,12 @@ Route::middleware('auth:sanctum')->group(function () {
     // Logout
     Route::post('/logout', [AuthController::class, 'logout']);
 
+
+
+Route::get('/salles', [SalleController::class, 'index']);
+
+Route::post('/salles', [SalleController::class, 'store']);
+Route::put('/salles/{salle}', [SalleController::class, 'update']);
     // Role-based dashboards
     foreach (['admin', 'responsable', 'enseignant'] as $role) {
         Route::get('/dashboard/'.$role, fn () => response()->json(['role' => $role]))

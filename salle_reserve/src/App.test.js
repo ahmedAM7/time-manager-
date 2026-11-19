@@ -24,6 +24,8 @@ test('signs in and displays the dashboard for the user role', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
     expect(await screen.findByRole('heading', { name: 'Teacher dashboard' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/dashboard/enseignant');
+    expect(fetch).toHaveBeenNthCalledWith(2, 'http://localhost:8000/sanctum/csrf-cookie', expect.objectContaining({ credentials: 'include' }));
+    expect(fetch).toHaveBeenNthCalledWith(3, 'http://localhost:8000/api/session/login', expect.objectContaining({ method: 'POST', credentials: 'include' }));
 });
 
 test('shows an error for incorrect credentials', async () => {
@@ -45,4 +47,5 @@ test('restores the session and signs out', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign In' })).toBeInTheDocument());
     expect(window.location.pathname).toBe('/');
+    expect(fetch).toHaveBeenLastCalledWith('http://localhost:8000/api/session/logout', expect.objectContaining({ method: 'POST', credentials: 'include' }));
 });

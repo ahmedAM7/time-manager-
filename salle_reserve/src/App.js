@@ -68,7 +68,7 @@ function App() {
         setBusy(true);
         setError('');
         try {
-            await request('/api/logout', { method: 'POST' });
+            await request('/api/session/logout', { method: 'POST' });
             setUser(null);
             navigate('/');
         } catch (err) {

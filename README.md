@@ -32,6 +32,12 @@ React calls Laravel at `http://localhost:8000`. Laravel connects to MySQL at `my
 
 After changing backend `.env` values, restart the backend with `docker compose up -d backend` so the container receives the new environment.
 
+## Authentication
+
+The React application uses Sanctum's session cookies: it obtains `/sanctum/csrf-cookie`, signs in at `POST /api/session/login`, and signs out at `POST /api/session/logout`. Requests to `/api/user` and other protected endpoints include the session cookie and, for state-changing requests, the CSRF header. Use the same hostname (`localhost`) for the frontend and backend.
+
+For Postman, send `POST /api/login` with JSON containing `username` and `password`, then send the returned token using `Authorization: Bearer <token>`. `POST /api/logout` revokes the current bearer token. Session logout and token logout are separate; logging out of one does not revoke the other. When testing bearer tokens in Postman, avoid sending browser session cookies or a frontend Origin/Referer header: Sanctum gives a first-party session priority over a bearer token.
+
 ## Daily commands
 
 ```sh

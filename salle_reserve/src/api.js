@@ -31,5 +31,5 @@ export async function login(username, password) {
     // This endpoint sets cookies and has no JSON response.
     const response = await fetch(`${API_URL}/sanctum/csrf-cookie`, { credentials: 'include' });
     if (!response.ok) throw new Error('Could not initialize your session.');
-    return request('/api/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+    return request('/api/session/login', { method: 'POST', body: JSON.stringify({ username, password }) });
 }
