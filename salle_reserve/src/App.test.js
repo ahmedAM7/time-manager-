@@ -19,10 +19,10 @@ test('signs in and displays the dashboard for the user role', async () => {
         .mockResolvedValueOnce(response(204, null))
         .mockResolvedValueOnce(response(200, { user: { username: 'teacher', role: 'enseignant' } }));
     render(<App />);
-    fireEvent.change(await screen.findByLabelText('Username'), { target: { value: 'teacher' } });
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'password' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
-    expect(await screen.findByRole('heading', { name: 'Teacher dashboard' })).toBeInTheDocument();
+    fireEvent.change(await screen.findByLabelText('Nom d’utilisateur'), { target: { value: 'teacher' } });
+    fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
+    expect(await screen.findByRole('heading', { name: 'Tableau de bord · Enseignant' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/dashboard/enseignant');
     expect(fetch).toHaveBeenNthCalledWith(2, 'http://localhost:8000/sanctum/csrf-cookie', expect.objectContaining({ credentials: 'include' }));
     expect(fetch).toHaveBeenNthCalledWith(3, 'http://localhost:8000/api/session/login', expect.objectContaining({ method: 'POST', credentials: 'include' }));
@@ -33,9 +33,9 @@ test('shows an error for incorrect credentials', async () => {
         .mockResolvedValueOnce(response(204, null))
         .mockResolvedValueOnce(response(422, {}));
     render(<App />);
-    fireEvent.change(await screen.findByLabelText('Username'), { target: { value: 'teacher' } });
-    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'wrong' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
+    fireEvent.change(await screen.findByLabelText('Nom d’utilisateur'), { target: { value: 'teacher' } });
+    fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'wrong' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('incorrect');
 });
 
@@ -43,9 +43,23 @@ test('restores the session and signs out', async () => {
     fetch.mockResolvedValueOnce(response(200, { username: 'admin', role: 'admin' }))
         .mockResolvedValueOnce(response(204, null));
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Administrator dashboard' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Sign In' })).toBeInTheDocument());
+    expect(await screen.findByRole('heading', { name: 'Tableau de bord · Administrateur' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Se connecter' })).toBeInTheDocument());
     expect(window.location.pathname).toBe('/');
     expect(fetch).toHaveBeenLastCalledWith('http://localhost:8000/api/session/logout', expect.objectContaining({ method: 'POST', credentials: 'include' }));
+});
+
+test('shows and hides the password and validates empty fields', async () => {
+    fetch.mockResolvedValueOnce(response(401, {}));
+    render(<App />);
+    const password = await screen.findByLabelText('Mot de passe');
+    expect(password).toHaveAttribute('type', 'password');
+    fireEvent.click(screen.getByRole('button', { name: 'Afficher le mot de passe' }));
+    expect(password).toHaveAttribute('type', 'text');
+    fireEvent.click(screen.getByRole('button', { name: 'Masquer le mot de passe' }));
+    expect(password).toHaveAttribute('type', 'password');
+    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Veuillez saisir');
+    expect(fetch).toHaveBeenCalledTimes(1);
 });

@@ -2,11 +2,12 @@
 import React, { useEffect, useState } from 'react';
 import './App.css';
 import { login, request } from './api';
+import Clock from './Clock';
 
 const dashboards = {
-    admin: { title: 'Administrator', description: 'Manage classrooms, teachers, courses, and access.' },
-    responsable: { title: 'Planning Manager', description: 'Manage reservations, availability, and timetables.' },
-    enseignant: { title: 'Teacher', description: 'Consult your timetable and manage your reservations.' },
+    admin: { title: 'Administrateur', description: 'Gérez les salles, les enseignants, les cours et les accès.' },
+    responsable: { title: 'Responsable', description: 'Gérez les réservations, les disponibilités et les emplois du temps.' },
+    enseignant: { title: 'Enseignant', description: 'Consultez votre emploi du temps et gérez vos réservations.' },
 };
 
 function navigate(path) {
@@ -32,7 +33,7 @@ function App() {
             navigate(`/dashboard/${currentUser.role}`);
         }).catch((err) => {
             if (!active) return;
-            if (err.status !== 401) setError('Unable to reach the server. Please try again.');
+            if (err.status !== 401) setError('Impossible de joindre le serveur. Veuillez réessayer.');
             navigate('/');
         }).finally(() => { if (active) setLoading(false); });
         return () => { active = false; };
@@ -45,7 +46,7 @@ function App() {
         setError('');
 
         if (!username.trim() || !password) {
-            setError('Please enter your username and password.');
+            setError('Veuillez saisir votre nom d’utilisateur et votre mot de passe.');
             return;
         }
 
@@ -56,9 +57,9 @@ function App() {
             setPassword('');
             navigate(`/dashboard/${result.user.role}`);
         } catch (err) {
-            setError(err.status === 422 ? 'The username or password is incorrect.' :
-                err.status === 429 ? 'Too many attempts. Please try again later.' :
-                'Unable to sign in. Please try again.');
+            setError(err.status === 422 ? 'Le nom d’utilisateur ou le mot de passe est incorrect.' :
+                err.status === 429 ? 'Trop de tentatives. Veuillez réessayer plus tard.' :
+                'Connexion impossible. Veuillez réessayer.');
         } finally {
             setBusy(false);
         }
@@ -76,14 +77,14 @@ function App() {
                 setUser(null);
                 navigate('/');
             } else {
-                setError('Unable to sign out. Please try again.');
+                setError('Déconnexion impossible. Veuillez réessayer.');
             }
         } finally {
             setBusy(false);
         }
     };
 
-    if (loading) return <div className="login-container" role="status">Loading your session…</div>;
+    if (loading) return <div className="login-container" role="status">Chargement de votre session…</div>;
 
     if (user) {
         const dashboard = dashboards[user.role];
@@ -91,13 +92,13 @@ function App() {
             <main className="login-container">
                 <section className="dashboard-card">
                     <span className="dashboard-label">TIME MANAGER</span>
-                    <h1>{dashboard ? dashboard.title : 'Account'} dashboard</h1>
-                    <p>Welcome, {user.username}.</p>
-                    <p>{dashboard ? dashboard.description : 'Your account has an unrecognized role.'}</p>
-                    <p>Dashboard features are coming soon.</p>
+                    <h1>Tableau de bord · {dashboard ? dashboard.title : 'Compte'}</h1>
+                    <p>Bienvenue, {user.username}.</p>
+                    <p>{dashboard ? dashboard.description : 'Le rôle de votre compte n’est pas reconnu.'}</p>
+                    <p>Les fonctionnalités du tableau de bord arrivent bientôt.</p>
                     {error && <div className="error-message" role="alert">{error}</div>}
                     <button className="login-button" disabled={busy} onClick={handleLogout}>
-                        {busy ? 'Signing out…' : 'Sign out'}
+                        {busy ? 'Déconnexion…' : 'Se déconnecter'}
                     </button>
                 </section>
             </main>
@@ -105,129 +106,42 @@ function App() {
     }
 
     return (
-        <div className="login-container">
-
-            <div className="login-card">
-
-                {/* Left branding section */}
-                <div className="brand-section">
-
-                    <div className="brand-logo">
-                        TM
-                    </div>
-
-                    <h1>Time Manager</h1>
-
-                    <p className="brand-description">
-                        Manage your time.
-                        Organize your work.
-                        Stay productive.
-                    </p>
-
-                    <div className="brand-footer">
-                        Smart Management System
-                    </div>
-
+        <main className="login-page">
+            <Clock />
+            <section className="login-card" aria-labelledby="login-title">
+                <div className="brand-lockup" aria-hidden="true"><span className="brand-mark">✦</span></div>
+                <div className="card-divider"><span /></div>
+                <div className="welcome-text">
+                    <span className="eyebrow">VOTRE ESPACE PERSONNEL</span>
+                    <h1 id="login-title">Bienvenue <em>!</em></h1>
+                    <p>Connectez-vous à votre espace.</p>
                 </div>
-
-
-                {/* Right login section */}
-                <div className="form-section">
-
-                    <div className="form-content">
-
-                        <div className="welcome-text">
-                            <span>WELCOME BACK</span>
-
-                            <h2>Sign in to your account</h2>
-
-                            <p>
-                                Enter your credentials to access
-                                your dashboard.
-                            </p>
-                        </div>
-
-
-                        <form onSubmit={handleSubmit} noValidate>
-
-                            {/* Username */}
-                            <div className="input-group">
-
-                                <label htmlFor="username">
-                                    Username
-                                </label>
-
-                                <input
-                                    type="text"
-                                    id="username"
-                                    placeholder="Enter your username"
-                                    value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
-                                    autoComplete="username"
-                                />
-
-                            </div>
-
-
-                            {/* Password */}
-                            <div className="input-group">
-
-                                <div className="password-label">
-                                    <label htmlFor="password">
-                                        Password
-                                    </label>
-                                </div>
-
-                                <div className="password-wrapper">
-
-                                    <input
-                                        type={showPassword ? "text" : "password"}
-                                        id="password"
-                                        placeholder="Enter your password"
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
-                                        autoComplete="current-password"
-                                    />
-
-                                    <button
-                                        type="button"
-                                        className="show-password"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                    >
-                                        {showPassword ? "Hide" : "Show"}
-                                    </button>
-
-                                </div>
-
-                            </div>
-
-
-                            {/* Error message */}
-                            {error && (
-                                <div className="error-message" role="alert">
-                                    {error}
-                                </div>
-                            )}
-
-                            {/* Login button */}
-                            <button type="submit" className="login-button" disabled={busy}>
-                                {busy ? 'Signing in…' : 'Sign In'}
+                <form onSubmit={handleSubmit} noValidate>
+                    <div className="input-group">
+                        <label htmlFor="username">Nom d’utilisateur</label>
+                        <input type="text" id="username" placeholder="Votre nom d’utilisateur" value={username}
+                            onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
+                    </div>
+                    <div className="input-group">
+                        <label htmlFor="password">Mot de passe</label>
+                        <div className="password-wrapper">
+                            <input type={showPassword ? 'text' : 'password'} id="password" placeholder="Votre mot de passe"
+                                value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+                            <button type="button" className="show-password" onClick={() => setShowPassword(!showPassword)}
+                                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
+                                {showPassword ? 'Masquer' : 'Afficher'}
                             </button>
-
-                        </form>
-
-
-                        <div className="form-footer">
-                            © 2026 Time Manager. All rights reserved.
                         </div>
-
                     </div>
-
-                </div>
-
-            </div>
-
-        </div>
+                    {error && <div className="error-message" role="alert">{error}</div>}
+                    <button type="submit" className="login-button" disabled={busy}>
+                        {busy ? 'Connexion…' : 'Se connecter'} <span aria-hidden="true">↗</span>
+                    </button>
+                </form>
+                <div className="card-footer"><span className="footer-diamond">✦</span> RÉSERVATION DES SALLES <span>·</span> EMPLOIS DU TEMPS</div>
+            </section>
+            <div className="page-footer"><span>VOTRE TEMPS, NOTRE PRIORITÉ.</span></div>
+        </main>
     );
 }
 
