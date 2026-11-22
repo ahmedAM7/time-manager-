@@ -3,6 +3,7 @@
 namespace App\Exceptions;
 
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -43,8 +44,19 @@ class Handler extends ExceptionHandler
      */
     public function register()
     {
+        $this->renderable(function (NotFoundHttpException $exception, $request) {
+            if ($request->is('api', 'api/*')) {
+                return response()->json(['message' => 'Ressource introuvable.'], 404, $exception->getHeaders());
+            }
+        });
+
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    protected function shouldReturnJson($request, Throwable $e)
+    {
+        return $request->is('api', 'api/*') || parent::shouldReturnJson($request, $e);
     }
 }

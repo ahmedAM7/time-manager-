@@ -38,6 +38,53 @@ The React application uses Sanctum's session cookies: it obtains `/sanctum/csrf-
 
 For Postman, send `POST /api/login` with JSON containing `username` and `password`, then send the returned token using `Authorization: Bearer <token>`. `POST /api/logout` revokes the current bearer token. Session logout and token logout are separate; logging out of one does not revoke the other. When testing bearer tokens in Postman, avoid sending browser session cookies or a frontend Origin/Referer header: Sanctum gives a first-party session priority over a bearer token.
 
+An administrator deactivating a teacher profile (`PUT /api/enseignants/{id}` with `{"actif": false}`) also disables its linked teacher login and revokes its bearer tokens. Existing browser sessions lose access on their next protected request and remain invalid after reactivation. Setting `actif` back to `true` re-enables the linked login, but the teacher must sign in again. Profiles and reservation history are preserved. Deleting an eligible profile also disables (but does not delete) its linked teacher account; deletion is refused when there is reservation history.
+
+Reservations use the `Africa/Casablanca` timezone. Create and update requests accept dates as `YYYY-MM-DD` and times as `HH:MM`; the start must be strictly in the future. Already-started reservations remain viewable but cannot be edited or cancelled, and there is no admin exception. These rules do not change existing records.
+
+## Timetable API
+
+Authenticated admins, planning managers, and teachers can call `GET /api/timetable?start_date=2026-11-01&end_date=2026-11-30`. Dates are inclusive and the range must be between 1 and 62 days, covering normal weekly and monthly views. Optional `salle_id` and `enseignant_id` filters can be used together. Only confirmed reservations appear; cancelled reservations remain in `GET /api/reservations`.
+
+Each event contains its ID, local `start` and `end` values, and the room, course, and teacher names/IDs. Times are ISO-style local wall times without an offset; calendar clients must interpret them using the response's `timezone` (`Africa/Casablanca`). Emails, creator accounts, and teacher account links are not included. Timetable visibility does not grant permission to change a reservation.
+
+## Paginated lists
+
+`GET /api/salles`, `/api/enseignants`, `/api/cours`, and `/api/reservations` return 10 items by default. Use `?page=2&per_page=20` to choose a page and page size. `per_page` must be an integer from 1 to 50; `page` must be an integer from 1 to 1,000,000. Invalid values return a 422 validation response.
+
+The existing named list (such as `salles`) remains an array, and the response now includes `pagination` with `current_page`, `per_page`, `total`, `last_page`, `from`, `to`, `previous_page_url`, and `next_page_url`. A page beyond the last returns an empty array and null `from`/`to`. Clients that previously expected all items must request additional pages. Reservation history still includes cancelled entries; `/api/timetable` remains a separate unpaginated date-range endpoint.
+
+### Classroom search and filters
+
+`GET /api/salles` accepts optional `search` (partial classroom name or location), `statut` (`disponible`, `maintenance`, or `inactive`), and `min_capacite` (positive integer). Filters can be combined with pagination, for example `GET /api/salles?search=Bloc%20A&statut=disponible&min_capacite=30&page=1&per_page=10`. Invalid or empty filter values return a 422 validation response. `%`, `_`, and `!` in search text are treated as literal characters, not SQL wildcards. Case and accent matching depend on the database collation.
+
+### Teacher search
+
+`GET /api/enseignants?search=Sara` searches teacher first and last names. Two-word searches support first-name/last-name or last-name/first-name order. Administrators and planning managers can also search by email; teachers cannot search by email or receive email/account-link fields. The filter works with `page` and `per_page`, and invalid or empty searches return 422. SQL wildcard characters are treated literally; case and accent matching depend on the database collation.
+
+### Course search
+
+`GET /api/cours?search=Math` searches course names by partial text and works with `page` and `per_page`. Empty or invalid searches return 422. `%`, `_`, and `!` are treated literally; case and accent matching depend on the database collation.
+
+### Reservation filters
+
+`GET /api/reservations` accepts optional `start_date` and `end_date` (inclusive, `YYYY-MM-DD`), `salle_id`, `enseignant_id`, and `statut` (`confirmee` or `annulee`). Date bounds can be used independently; if both are supplied, the end cannot precede the start. Room and teacher IDs must exist. Filters can be combined with pagination, for example `GET /api/reservations?start_date=2027-05-01&end_date=2027-05-31&statut=confirmee&per_page=10`. Invalid filters return 422. Without a status filter, confirmed and cancelled reservations remain visible. The separate timetable endpoint retains its own date-range rules.
+
+### API messages and temporary pop-ups
+
+Action responses generally include a `message` that the frontend can display temporarily; existing resource fields are unchanged. Session logout remains a `204 No Content` response, so the frontend can provide its own success text. API errors are returned as JSON even without an `Accept: application/json` header. Typical error statuses include `401` (unauthenticated), `403` (forbidden), `404` (not found), `409` (conflict), and `422` (invalid input or state). Validation responses also include field-specific `errors`; other error responses may only contain `message`. The React pop-up is not implemented yet, and no notification history or email is created.
+
+## Isolated MySQL reservation concurrency checks
+
+The regular Laravel tests use SQLite and do not verify MySQL row locking. To run the separate concurrency checks, start a **new, dedicated** Compose project name, for example:
+
+```sh
+docker compose -p tm-reservation-race -f compose.concurrency.yaml up --build --abort-on-container-exit --exit-code-from test
+docker compose -p tm-reservation-race -f compose.concurrency.yaml down
+```
+
+The test Compose file creates a separate MySQL service with a temporary in-memory filesystem, no published ports, and no development database volume. It runs two independent Laravel request processes against a fresh `tm_concurrency` database. Do not use an existing project name for this command. Never point the test runner at a development or production database. The check covers competing creates for the same classroom and the same teacher; it is not exhaustive proof of all concurrency cases.
+
 ## Daily commands
 
 ```sh
@@ -50,4 +97,4 @@ docker compose down
 
 `docker compose down` keeps the database in the `mysql_data` volume. Do not add `-v` unless you intentionally want to delete the database and dependency volumes. After changing dependency lockfiles, rebuild and update the corresponding dependency volume (for example, run `docker compose exec backend composer install` or `docker compose exec frontend npm ci`).
 
-The dashboards are placeholders. Classroom, teacher, course, reservation, notification and statistics features have not been implemented yet. Future API routes must use server-side authorization and reservation ownership policies.
+The dashboards are placeholders. Backend classroom, teacher, course, reservation, and timetable APIs are implemented; statistics and the React action pop-ups are not implemented yet. The planned pop-ups are temporary and do not use a notification history or email. Future API routes must use server-side authorization and reservation ownership policies.

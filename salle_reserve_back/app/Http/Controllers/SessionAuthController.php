@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class SessionAuthController extends Controller
@@ -24,9 +26,23 @@ class SessionAuthController extends Controller
             ]);
         }
 
-        $request->session()->regenerate();
+        $user = DB::transaction(function () use ($request) {
+            $user = User::whereKey(Auth::guard('web')->id())->lockForUpdate()->firstOrFail();
+            if (! $user->login_enabled) {
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                throw ValidationException::withMessages([
+                    'username' => ['The username or password is incorrect.'],
+                ]);
+            }
 
-        return response()->json(['user' => Auth::guard('web')->user()]);
+            $request->session()->regenerate();
+            $request->session()->put('auth_version', $user->auth_version);
+            return $user;
+        });
+
+        return response()->json(['message' => 'Login successful', 'user' => $user]);
     }
 
     public function logout(Request $request)

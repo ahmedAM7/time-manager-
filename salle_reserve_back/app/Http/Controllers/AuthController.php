@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\TransientToken;
 
@@ -18,15 +19,17 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::where('username', $credentials['username'])->first();
+        [$user, $token] = DB::transaction(function () use ($credentials) {
+            $user = User::where('username', $credentials['username'])->lockForUpdate()->first();
 
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'username' => ['The username or password is incorrect.'],
-            ]);
-        }
+            if (! $user || ! $user->login_enabled || ! Hash::check($credentials['password'], $user->password)) {
+                throw ValidationException::withMessages([
+                    'username' => ['The username or password is incorrect.'],
+                ]);
+            }
 
-        $token = $user->createToken('time-manager')->plainTextToken;
+            return [$user, $user->createToken('time-manager')->plainTextToken];
+        });
 
         return response()->json([
             'message' => 'Login successful',

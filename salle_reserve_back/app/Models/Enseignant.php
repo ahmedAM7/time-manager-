@@ -15,7 +15,10 @@ class Enseignant extends Model
         'nom',
         'prenom',
         'email',
+        'actif',
     ];
+
+    protected $casts = ['actif' => 'boolean', 'user_id' => 'integer'];
 
     public function user(): BelongsTo
     {

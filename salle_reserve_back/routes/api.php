@@ -6,6 +6,9 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SessionAuthController;
 use App\Http\Controllers\Api\ReservationController;
 use App\Http\Controllers\Api\SalleController;
+use App\Http\Controllers\Api\EnseignantController;
+use App\Http\Controllers\Api\CoursController;
+use App\Http\Controllers\Api\TimetableController;
 // Authentication
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:login');
@@ -15,7 +18,7 @@ Route::post('/session/logout', [SessionAuthController::class, 'logout'])
     ->middleware('auth:web');
 
 // Protected routes
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'login.enabled'])->group(function () {
 
     // Current authenticated user
     Route::get('/user', fn (Request $request) => $request->user());
@@ -29,6 +32,15 @@ Route::get('/salles', [SalleController::class, 'index']);
 
 Route::post('/salles', [SalleController::class, 'store']);
 Route::put('/salles/{salle}', [SalleController::class, 'update']);
+Route::delete('/salles/{salle}', [SalleController::class, 'destroy']);
+Route::get('/enseignants', [EnseignantController::class, 'index']);
+Route::post('/enseignants', [EnseignantController::class, 'store']);
+Route::put('/enseignants/{enseignant}', [EnseignantController::class, 'update']);
+Route::delete('/enseignants/{enseignant}', [EnseignantController::class, 'destroy']);
+Route::get('/cours', [CoursController::class, 'index']);
+Route::post('/cours', [CoursController::class, 'store']);
+Route::put('/cours/{cours}', [CoursController::class, 'update']);
+Route::delete('/cours/{cours}', [CoursController::class, 'destroy']);
     // Role-based dashboards
     foreach (['admin', 'responsable', 'enseignant'] as $role) {
         Route::get('/dashboard/'.$role, fn () => response()->json(['role' => $role]))
@@ -36,6 +48,7 @@ Route::put('/salles/{salle}', [SalleController::class, 'update']);
     }
 
 Route::get('/reservations', [ReservationController::class, 'index']);
+Route::get('/timetable', [TimetableController::class, 'index']);
     // Create a reservation
     Route::post('/reservations', [
         ReservationController::class,

@@ -48,7 +48,7 @@ class AuthenticationTest extends TestCase
     public function test_roles_are_enforced_on_the_server(): void
     {
         foreach (['admin', 'responsable', 'enseignant'] as $role) {
-            $user = User::factory()->create(['role' => $role]);
+            $user = User::factory()->create(['role' => $role])->fresh();
             foreach (['admin', 'responsable', 'enseignant'] as $target) {
                 $response = $this->actingAs($user)->getJson('/api/dashboard/'.$target, $this->spaHeaders());
                 $response->assertStatus($role === $target ? 200 : 403);
@@ -101,7 +101,7 @@ class AuthenticationTest extends TestCase
         $token = $user->createToken('test')->plainTextToken;
         $this->withToken($token)->postJson('/api/session/logout')->assertUnauthorized();
         Auth::forgetGuards();
-        $this->actingAs($user, 'web')->postJson('/api/logout', [], $this->spaHeaders())->assertForbidden();
+        $this->actingAs($user->fresh(), 'web')->postJson('/api/logout', [], $this->spaHeaders())->assertForbidden();
         $this->assertDatabaseCount('personal_access_tokens', 1);
     }
 

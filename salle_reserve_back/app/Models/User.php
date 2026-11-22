@@ -32,6 +32,8 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'login_enabled',
+        'auth_version',
     ];
 
     /**
@@ -39,5 +41,5 @@ class User extends Authenticatable
      *
      * @var array<string, string>
      */
-    protected $casts = [];
+    protected $casts = ['login_enabled' => 'boolean', 'auth_version' => 'integer'];
 }
