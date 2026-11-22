@@ -4,7 +4,7 @@ body { margin: 0; background: #08090b; color: #f8f7f3; font-family: 'Segoe UI', 
 button, input { font: inherit; }
 button:focus-visible, input:focus-visible { outline: 2px solid #f5e6b8; outline-offset: 3px; }
 
-.login-page { min-height: 100vh; min-height: 100dvh; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 700px); align-items: center; justify-content: center; gap: clamp(40px, 6vw, 100px); padding: 72px clamp(32px, 5vw, 90px); background: radial-gradient(ellipse at 76% 44%, #201c12 0%, #0d0d0c 35%, #08090b 70%); }
+.login-page { min-height: 100vh; min-height: 100dvh; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 700px); align-items: center; justify-content: center; gap: clamp(40px, 6vw, 100px); padding: 72px clamp(32px, 5vw, 90px); background: linear-gradient(135deg, transparent 28%, rgba(168, 125, 29, .10) 44%, rgba(212, 175, 55, .17) 53%, transparent 70%), radial-gradient(ellipse at 76% 44%, #201c12 0%, #0d0d0c 35%, #08090b 70%); }
 .login-page::before { content: ''; position: absolute; inset: 25px; border: 1px solid rgba(212,175,55,.09); pointer-events: none; }
 .login-page::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8,9,11,.38), transparent 65%); z-index: -1; }
 .login-card { position: relative; z-index: 1; width: min(100%, 680px); padding: clamp(34px, 4vw, 55px); background: linear-gradient(145deg, #1a1b1d, #15171b 66%); border: 1px solid rgba(212,175,55,.24); border-radius: 6px; box-shadow: 0 30px 90px rgba(0,0,0,.58), inset 0 1px rgba(245,230,184,.05); }
