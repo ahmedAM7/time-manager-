@@ -17,12 +17,14 @@ afterEach(() => jest.restoreAllMocks());
 test('signs in and displays the dashboard for the user role', async () => {
     fetch.mockResolvedValueOnce(response(401, {}))
         .mockResolvedValueOnce(response(204, null))
-        .mockResolvedValueOnce(response(200, { user: { username: 'teacher', role: 'enseignant' } }));
+        .mockResolvedValueOnce(response(200, { user: { username: 'teacher', role: 'enseignant' } }))
+        .mockResolvedValueOnce(response(200, { reservations: [], pagination: { total: 0, last_page: 1 } }));
     render(<App />);
     fireEvent.change(await screen.findByLabelText('Nom d’utilisateur'), { target: { value: 'teacher' } });
     fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'password' } });
     fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
-    expect(await screen.findByRole('heading', { name: 'Tableau de bord · Enseignant' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Mes cours du jour' })).toBeInTheDocument();
+    expect(await screen.findByText('Aucun cours confirmé pour aujourd’hui.')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/dashboard/enseignant');
     expect(fetch).toHaveBeenNthCalledWith(2, 'http://localhost:8000/sanctum/csrf-cookie', expect.objectContaining({ credentials: 'include' }));
     expect(fetch).toHaveBeenNthCalledWith(3, 'http://localhost:8000/api/session/login', expect.objectContaining({ method: 'POST', credentials: 'include' }));
@@ -41,9 +43,11 @@ test('shows an error for incorrect credentials', async () => {
 
 test('restores the session and signs out', async () => {
     fetch.mockResolvedValueOnce(response(200, { username: 'admin', role: 'admin' }))
+        .mockResolvedValueOnce(response(200, { reservations: [], pagination: { total: 0, last_page: 1 } }))
         .mockResolvedValueOnce(response(204, null));
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Tableau de bord · Administrateur' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tableau de bord' })).toBeInTheDocument();
+    expect(await screen.findByText('Aucune réservation confirmée aujourd’hui.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Se déconnecter' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Se connecter' })).toBeInTheDocument());
     expect(window.location.pathname).toBe('/');

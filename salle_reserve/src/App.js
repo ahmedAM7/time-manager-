@@ -1,8 +1,11 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import './App.css';
 import { login, request } from './api';
 import Clock from './Clock';
+import AdminDashboard from './admin/AdminDashboard';
+import PasswordChange from './PasswordChange';
+import TeacherDashboard from './teacher/TeacherDashboard';
 
 const dashboards = {
     admin: { title: 'Administrateur', description: 'Gérez les salles, les enseignants, les cours et les accès.' },
@@ -84,7 +87,17 @@ function App() {
         }
     };
 
+    const handleExpired = useCallback(() => {
+        setUser(null);
+        setError('Votre session a expiré. Veuillez vous reconnecter.');
+        navigate('/');
+    }, []);
+
     if (loading) return <div className="login-container" role="status">Chargement de votre session…</div>;
+    if (user?.must_change_password) return <PasswordChange busy={busy} onLogout={handleLogout} onComplete={() => setUser({ ...user, must_change_password: false })} />;
+    if (user?.role === 'enseignant') return <TeacherDashboard username={user.username} busy={busy} error={error} onLogout={handleLogout} onExpired={handleExpired} />;
+    if (['admin', 'responsable'].includes(user?.role)) return <AdminDashboard role={user.role} username={user.username} busy={busy} error={error}
+        onLogout={handleLogout} onExpired={handleExpired} />;
 
     if (user) {
         const dashboard = dashboards[user.role];
@@ -109,8 +122,15 @@ function App() {
         <main className="login-page">
             <Clock />
             <section className="login-card" aria-labelledby="login-title">
-                <div className="brand-lockup" aria-hidden="true"><span className="brand-mark">✦</span></div>
-                <div className="card-divider"><span /></div>
+                <div className="brand-lockup">
+                    <span className="brand-mark" aria-hidden="true">✦</span>
+                    <span className="brand-motto">VOTRE TEMPS, NOTRE PRIORITÉ.</span>
+                </div>
+                <div className="card-divider" aria-hidden="true">
+                    <svg width="42" height="16" viewBox="0 0 42 16" focusable="false">
+                        <path d="M1 6v4 M11 4v8 M21 1v14 M31 4v8 M41 6v4" stroke="currentColor" />
+                    </svg>
+                </div>
                 <div className="welcome-text">
                     <span className="eyebrow">VOTRE ESPACE PERSONNEL</span>
                     <h1 id="login-title">Bienvenue <em>!</em></h1>
@@ -119,17 +139,29 @@ function App() {
                 <form onSubmit={handleSubmit} noValidate>
                     <div className="input-group">
                         <label htmlFor="username">Nom d’utilisateur</label>
-                        <input type="text" id="username" placeholder="Votre nom d’utilisateur" value={username}
-                            onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
+                        <div className="login-field">
+                            <svg className="field-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <circle cx="12" cy="8" r="3.5" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+                            </svg>
+                            <input type="text" id="username" placeholder="Votre nom d’utilisateur" value={username}
+                                onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
+                        </div>
                     </div>
                     <div className="input-group">
                         <label htmlFor="password">Mot de passe</label>
-                        <div className="password-wrapper">
+                        <div className="login-field">
+                            <svg className="field-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
+                            </svg>
                             <input type={showPassword ? 'text' : 'password'} id="password" placeholder="Votre mot de passe"
                                 value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
                             <button type="button" className="show-password" onClick={() => setShowPassword(!showPassword)}
                                 aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
-                                {showPassword ? 'Masquer' : 'Afficher'}
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                    {showPassword && <path d="m3 3 18 18" />}
+                                </svg>
                             </button>
                         </div>
                     </div>
@@ -140,7 +172,6 @@ function App() {
                 </form>
                 <div className="card-footer"><span className="footer-diamond">✦</span> RÉSERVATION DES SALLES <span>·</span> EMPLOIS DU TEMPS</div>
             </section>
-            <div className="page-footer"><span>VOTRE TEMPS, NOTRE PRIORITÉ.</span></div>
         </main>
     );
 }

@@ -40,6 +40,8 @@ For Postman, send `POST /api/login` with JSON containing `username` and `passwor
 
 An administrator deactivating a teacher profile (`PUT /api/enseignants/{id}` with `{"actif": false}`) also disables its linked teacher login and revokes its bearer tokens. Existing browser sessions lose access on their next protected request and remain invalid after reactivation. Setting `actif` back to `true` re-enables the linked login, but the teacher must sign in again. Profiles and reservation history are preserved. Deleting an eligible profile also disables (but does not delete) its linked teacher account; deletion is refused when there is reservation history.
 
+An admin can create a teacher profile and its login together by supplying `username`, `password`, and `password_confirmation` to `POST /api/enseignants`, or add a login to an existing active unlinked profile with `POST /api/enseignants/{id}/account`. Passwords require at least eight characters and are stored hashed. These accounts must change their password on first sign-in: `POST /api/password` requires `current_password`, `password`, and `password_confirmation`. Protected API routes are blocked until then, except current-user, password-change and logout routes. Changing a password revokes bearer tokens and invalidates other browser sessions; an active browser session can continue after the change. Existing profiles and accounts are not forced to change their passwords. No password is sent by email; the admin must communicate temporary credentials securely.
+
 Reservations use the `Africa/Casablanca` timezone. Create and update requests accept dates as `YYYY-MM-DD` and times as `HH:MM`; the start must be strictly in the future. Already-started reservations remain viewable but cannot be edited or cancelled, and there is no admin exception. These rules do not change existing records.
 
 ## Timetable API
@@ -64,11 +66,15 @@ The existing named list (such as `salles`) remains an array, and the response no
 
 ### Course search
 
+An active teacher with a linked profile can add a course from **Cours → Ajouter un cours** (`POST /api/cours`, with `nom` and optional `description`). The server links the new course to the signed-in teacher. It appears in the shared course catalogue and reservation picker. The teacher can edit or delete their own courses and view the rest. Admins can manage all courses; the responsable has read access. Courses with reservation history cannot be deleted.
+
 `GET /api/cours?search=Math` searches course names by partial text and works with `page` and `per_page`. Empty or invalid searches return 422. `%`, `_`, and `!` are treated literally; case and accent matching depend on the database collation.
 
 ### Reservation filters
 
 `GET /api/reservations` accepts optional `start_date` and `end_date` (inclusive, `YYYY-MM-DD`), `salle_id`, `enseignant_id`, and `statut` (`confirmee` or `annulee`). Date bounds can be used independently; if both are supplied, the end cannot precede the start. Room and teacher IDs must exist. Filters can be combined with pagination, for example `GET /api/reservations?start_date=2027-05-01&end_date=2027-05-31&statut=confirmee&per_page=10`. Invalid filters return 422. Without a status filter, confirmed and cancelled reservations remain visible. The separate timetable endpoint retains its own date-range rules.
+
+Authenticated teachers can use `GET /api/mes-reservations` with the same filters and pagination to see only reservations assigned to their linked teacher profile, including those created by another user. The server derives ownership from the authenticated account; supplying another teacher ID cannot expand the results. An account without a linked profile receives an empty list. Creator account fields are not included.
 
 ### API messages and temporary pop-ups
 

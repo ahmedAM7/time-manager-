@@ -33,7 +33,7 @@ class AuthController extends Controller
 
         return response()->json([
             'message' => 'Login successful',
-            'user' => $user,
+            'user' => $user->makeVisible('must_change_password'),
             'token' => $token,
         ]);
     }

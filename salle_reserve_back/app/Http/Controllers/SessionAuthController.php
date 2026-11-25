@@ -42,7 +42,7 @@ class SessionAuthController extends Controller
             return $user;
         });
 
-        return response()->json(['message' => 'Login successful', 'user' => $user]);
+        return response()->json(['message' => 'Login successful', 'user' => $user->makeVisible('must_change_password')]);
     }
 
     public function logout(Request $request)

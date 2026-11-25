@@ -1,0 +1,80 @@
+.admin-shell {
+    --gold: #d4af37;
+    --muted: #b1afa9;
+    --line: #36352f;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: clamp(272px, 25vw, 336px) minmax(0, 1fr);
+    --text-body: 1.25rem;
+    --text-control: 1.125rem;
+    --text-section: 1.875rem;
+    font-size: var(--text-body);
+    background: radial-gradient(ellipse at top right, #252016, transparent 48%), #08090b;
+}
+.admin-shell button { cursor: pointer; font-size: var(--text-control); }
+.admin-shell button:disabled { cursor: default; }
+.admin-sidebar { display: flex; flex-direction: column; background: #121316; border-right: 1px solid var(--line); padding: 32px 16px; }
+.admin-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 28px; }
+.admin-brand span { color: var(--gold); font-size: 26px; }
+.admin-brand strong { font: 20px Georgia, serif; }
+.admin-navigation { display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+.admin-navigation nav { display: grid; gap: 6px; }
+.admin-navigation button { background: transparent; color: var(--muted); border: 0; text-align: left; }
+.admin-navigation nav button { padding: 12px; font-size: var(--text-body); border-left: 3px solid transparent; border-radius: 4px; }
+.admin-navigation nav button span { display: inline-block; width: 28px; }
+.admin-navigation nav button[aria-current] { border-color: var(--gold); color: #f5e6b8; background: #25241e; font-weight: 600; }
+.admin-navigation button:hover:enabled { color: white; }
+.admin-navigation nav button:disabled { opacity: .55; }
+.admin-account { display: grid; gap: 12px; margin-top: 32px; padding: 18px 8px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: var(--text-control); overflow-wrap: anywhere; }
+.admin-account button { padding: 3px 0; }
+.admin-main { width: 100%; max-width: 1440px; margin: 0 auto; padding: 32px; }
+.admin-heading, .agenda-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.admin-heading { margin-bottom: 32px; }
+.admin-kicker { font-size: .875rem; font-weight: 600; letter-spacing: .16em; color: var(--gold); }
+.admin-heading h1 { margin: 8px 0; font: 2.5rem/1.2 Georgia, serif; }
+.admin-heading time { display: block; color: var(--muted); }
+.admin-heading time::first-letter { text-transform: uppercase; }
+.admin-action { display: grid; gap: 6px; text-align: center; }
+.admin-action button { padding: 12px 16px; border: none; border-radius: 5px; background: var(--gold); color: #141313; font-weight: 600; }
+.admin-action small { color: var(--muted); }
+.agenda-panel { background: #15171b; border: 1px solid var(--line); border-radius: 8px; }
+.agenda-panel-head { padding: 24px; border-bottom: 1px solid var(--line); }
+.agenda-panel-head h2 { font: var(--text-section) Georgia, serif; margin: 6px 0 0; }
+.agenda-count { border: 1px solid #554a2c; border-radius: 20px; padding: 5px 12px; color: #f5e6b8; font-size: var(--text-control); }
+.agenda-panel select, .agenda-state button, .agenda-pagination button, .admin-menu { background: #222327; color: #f8f7f3; border: 1px solid #505052; border-radius: 4px; padding: 8px 12px; }
+.agenda-panel select { font-size: var(--text-body); }
+.agenda-table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--text-body); overflow-wrap: anywhere; }
+.agenda-table th, .agenda-table td { padding: 15px clamp(8px, 1.5vw, 24px); }
+.agenda-table th { color: var(--muted); font-size: var(--text-control); }
+.agenda-table tbody tr { height: 64px; }
+.agenda-table td { border-top: 1px solid var(--line); }
+.agenda-time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.agenda-state { margin: 0; padding: 40px 24px; color: var(--muted); }
+.agenda-pagination, .agenda-panel footer { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); }
+.agenda-pagination { flex-wrap: wrap; justify-content: center; }
+.agenda-pagination button:disabled { opacity: .45; }
+.agenda-link { background: none; border: none; padding: 4px 0; color: #e7ca74; }
+.agenda-link:hover { text-decoration: underline; }
+.admin-menu { display: none; }
+.reservation-create fieldset > div > label { margin-bottom: 6px; }
+.reservation-create input, .reservation-create select { width: 100%; }
+.reservation-create small { display: block; margin-top: 4px; color: #ffc2b8; }
+@media (max-width: 800px) {
+    .admin-shell { display: block; }
+    .admin-sidebar { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 14px 20px; border: 0; border-bottom: 1px solid var(--line); }
+    .admin-brand { padding: 0; }
+    .admin-menu { display: block; }
+    .admin-navigation { display: none; grid-column: 1 / -1; padding-top: 18px; }
+    .admin-navigation.is-open { display: flex; }
+    .admin-main { padding: 24px 16px; }
+    .agenda-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .agenda-table, .agenda-table tbody { display: block; }
+    .agenda-table tr { display: flex; flex-wrap: wrap; gap: 8px 16px; border-bottom: 1px solid var(--line); padding: 16px; }
+    .agenda-table tbody tr { height: auto; min-height: 64px; }
+    .agenda-table td { display: block; padding: 0; border: none; }
+    .agenda-table td[data-label="Cours"], .agenda-table td[data-label="Enseignant"] { width: 100%; }
+    .agenda-table td:not(.agenda-time)::before { content: attr(data-label) ' : '; color: var(--muted); font-size: var(--text-control); }
+}
+.agenda-views { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+.agenda-views button { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: 8px 12px; border-radius: 4px; }
+.agenda-views button[aria-pressed=true] { color: #f5e6b8; border-color: var(--gold); background: #29261d; }

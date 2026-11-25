@@ -21,6 +21,7 @@ export async function request(path, options = {}) {
         const data = await response.json().catch(() => ({}));
         const error = new Error(data.message || 'Could not connect to the server.');
         error.status = response.status;
+        error.fields = data.errors || {};
         throw error;
     }
 

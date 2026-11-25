@@ -53,7 +53,7 @@ class CoursManagementTest extends TestCase
     }
 
     /** @dataProvider nonAdminRoles */
-    public function test_non_admin_cannot_create_update_or_delete_courses(string $role): void
+    public function test_responsable_or_unlinked_teacher_cannot_write_courses(string $role): void
     {
         $this->loginAsRole($role);
         $cours = Cours::create(['nom' => 'Math']);
@@ -77,6 +77,35 @@ class CoursManagementTest extends TestCase
             ->assertJsonPath('cours.description', null);
         $this->deleteJson('/api/cours/'.$id)->assertOk();
         $this->assertDatabaseMissing('cours', ['id' => $id]);
+    }
+
+    public function test_teacher_can_add_a_course_only_for_their_active_profile(): void
+    {
+        $account = $this->loginAsRole('enseignant');
+        $teacher = Enseignant::create(['user_id' => $account->id, 'nom' => 'Doe', 'prenom' => 'Jane', 'email' => 'jane@example.test']);
+        $other = Enseignant::create(['nom' => 'Benali', 'prenom' => 'Sara', 'email' => 'sara@example.test']);
+        $this->postJson('/api/cours', ['nom' => 'Analyse', 'enseignant_id' => $other->id])->assertUnprocessable()->assertJsonValidationErrors('enseignant_id');
+        $this->assertDatabaseCount('cours', 0);
+        $id = $this->postJson('/api/cours', ['nom' => 'Analyse'])->assertCreated()->json('cours.id');
+        $this->assertDatabaseHas('cours', ['id' => $id, 'enseignant_id' => $teacher->id]);
+        $this->getJson('/api/cours?search=Analyse')->assertOk()->assertJsonPath('cours.0.id', $id)->assertJsonPath('cours.0.can_manage', true);
+        $this->putJson('/api/cours/'.$id, ['nom' => 'Autre', 'enseignant_id' => $other->id])->assertUnprocessable();
+        $this->putJson('/api/cours/'.$id, ['nom' => 'Analyse II'])->assertOk()->assertJsonPath('cours.nom', 'Analyse II');
+        $secondId = $this->postJson('/api/cours', ['nom' => 'Algèbre'])->assertCreated()->json('cours.id');
+        $this->deleteJson('/api/cours/'.$secondId)->assertOk();
+        $this->assertDatabaseMissing('cours', ['id' => $secondId]);
+        $foreignCourse = new Cours(['nom' => 'Physique']);
+        $foreignCourse->enseignant_id = $other->id;
+        $foreignCourse->save();
+        $this->getJson('/api/cours?search=Physique')->assertOk()->assertJsonPath('cours.0.can_manage', false);
+        $this->putJson('/api/cours/'.$foreignCourse->id, ['nom' => 'Autre'])->assertForbidden();
+        $this->deleteJson('/api/cours/'.$foreignCourse->id)->assertForbidden();
+        $teacher->update(['actif' => false]);
+        $this->putJson('/api/cours/'.$id, ['nom' => 'Autre'])->assertForbidden();
+        $this->deleteJson('/api/cours/'.$id)->assertForbidden();
+        $this->postJson('/api/cours', ['nom' => 'Autre'])->assertForbidden();
+        $teacher->delete();
+        $this->assertDatabaseHas('cours', ['id' => $id, 'enseignant_id' => null]);
     }
 
     public function test_missing_course_returns_not_found(): void

@@ -4,19 +4,38 @@ body { margin: 0; background: #08090b; color: #f8f7f3; font-family: 'Segoe UI', 
 button, input { font: inherit; }
 button:focus-visible, input:focus-visible { outline: 2px solid #f5e6b8; outline-offset: 3px; }
 
-.login-page { min-height: 100vh; min-height: 100dvh; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 700px); align-items: center; justify-content: center; gap: clamp(40px, 6vw, 100px); padding: 72px clamp(32px, 5vw, 90px); background: linear-gradient(135deg, transparent 28%, rgba(168, 125, 29, .10) 44%, rgba(212, 175, 55, .17) 53%, transparent 70%), radial-gradient(ellipse at 76% 44%, #201c12 0%, #0d0d0c 35%, #08090b 70%); }
+.login-page {
+    --card-width: clamp(500px, 40vw, 552px);
+    --right-inset: clamp(32px, 8vw, 168px);
+    /* Seventy percent of the dial stays on screen, with breathing room before the card. */
+    --clock-size: min(76vw, 116vh, 1440px, calc((100vw - var(--card-width) - var(--right-inset) - 24px) / .7));
+    min-height: 100vh; min-height: 100dvh; position: relative; isolation: isolate; overflow: hidden;
+    display: grid; align-items: center;
+    /* The gold rim ends at 692/700 of the SVG, with 30% cropped on the left. */
+    --clock-rim-x: calc(var(--clock-size) * (692 / 700 - .3));
+    /* Place the card halfway between the rim and its former right-column anchor. */
+    grid-template-columns: calc((var(--clock-rim-x) + 100% - var(--card-width)) / 2) minmax(0, 1fr);
+    padding: 64px var(--right-inset) 64px 0;
+    background: radial-gradient(ellipse 44% 65% at 34% 49%, rgba(212,175,55,.18), rgba(145,111,41,.06) 54%, transparent 100%), #08090b;
+}
+.login-page > .login-card {
+    /* Grow from the existing grid anchor into the inset, clear of the clock and page frame. */
+    grid-column: 2; justify-self: start; width: min(760px, calc(100% + var(--right-inset) - 32px));
+    min-height: 720px; padding: clamp(36px, 3.8vw, 56px); border-radius: 12px;
+    border-color: rgba(212,175,55,.48);
+    box-shadow: 0 20px 60px rgba(0,0,0,.52), 0 0 36px rgba(212,175,55,.09), inset 0 1px rgba(245,230,184,.07);
+}
 .login-page::before { content: ''; position: absolute; inset: 25px; border: 1px solid rgba(212,175,55,.09); pointer-events: none; }
-.login-page::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8,9,11,.38), transparent 65%); z-index: -1; }
 .login-card { position: relative; z-index: 1; width: min(100%, 680px); padding: clamp(34px, 4vw, 55px); background: linear-gradient(145deg, #1a1b1d, #15171b 66%); border: 1px solid rgba(212,175,55,.24); border-radius: 6px; box-shadow: 0 30px 90px rgba(0,0,0,.58), inset 0 1px rgba(245,230,184,.05); }
 .brand-lockup { display: flex; align-items: center; gap: 14px; color: #d4af37; font-family: Georgia, serif; font-weight: bold; font-size: 17px; letter-spacing: .16em; }
 .brand-mark { width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid #a78a3d; transform: rotate(45deg) scale(.75); font-size: 28px; }
 .brand-mark::first-letter { color: #f5e6b8; }
-.card-divider { display: flex; align-items: center; height: 1px; background: rgba(212,175,55,.18); margin: 35px 0 39px; }
-.card-divider span { width: 46px; height: 2px; background: #d4af37; }
+.card-divider { display: flex; align-items: center; gap: 10px; color: #d4af37; margin: 21px 0 24px; }
+.card-divider::before { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #a78a3d, rgba(212,175,55,.28)); }
 .eyebrow { color: #d4af37; font-size: 10px; font-weight: 600; letter-spacing: .22em; }
-.welcome-text h1 { margin: 15px 0 8px; font: 42px/1.1 Georgia, serif; font-weight: normal; letter-spacing: -.035em; }
+.welcome-text h1 { margin: 12px 0 8px; font: clamp(40px, 3.2vw, 44px)/1.1 Georgia, serif; font-weight: normal; letter-spacing: -.035em; }
 .welcome-text h1 em { color: #d4af37; font-style: normal; }
-.welcome-text p { color: #a3a3a3; font-size: 16px; margin: 0 0 35px; }
+.welcome-text p { color: #a3a3a3; font-size: 16px; line-height: 1.5; margin: 0 0 32px; }
 .input-group { margin-bottom: 22px; }
 .input-group label { display: block; margin-bottom: 10px; color: #e5e2d9; font-size: 15px; font-weight: 600; letter-spacing: .03em; }
 .input-group input { width: 100%; height: 54px; padding: 0 16px; color: #f8f7f3; background: #101216; border: 1px solid #343332; border-radius: 3px; transition: border-color .2s, box-shadow .2s; }
@@ -24,6 +43,25 @@ button:focus-visible, input:focus-visible { outline: 2px solid #f5e6b8; outline-
 .input-group input:focus { border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55,.1); outline: none; }
 .password-wrapper { position: relative; }
 .password-wrapper input { padding-right: 85px; }
+.login-page form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.login-page .brand-mark { width: 48px; height: 48px; }
+.login-page .welcome-text h1 { font-size: clamp(3rem, 4.2vw, 3.75rem); }
+.login-page .welcome-text p { font-size: 1.3125rem; }
+.login-page .eyebrow { font-size: .8125rem; }
+.login-page .card-footer { font-size: .875rem; }
+.login-page .error-message { font-size: 1rem; }
+.login-page .input-group, .login-page .error-message { margin: 0; }
+.login-page .input-group label { margin-bottom: 8px; font-size: 1.25rem; }
+.login-page .input-group input { display: block; height: 64px; padding-inline-start: 48px; font-size: 1.25rem; border-radius: 6px; }
+.login-page #password { padding-inline-end: 52px; }
+.login-field { position: relative; }
+.login-field svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.login-field .field-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #aa9254; transition: color .2s; }
+.login-field:focus-within .field-icon { color: #f5e6b8; }
+.login-field .show-password { right: 6px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 4px; transition: color .2s, background-color .2s; }
+.login-field .show-password:is(:hover, :focus-visible) { background-color: rgba(212,175,55,.08); color: #f5e6b8; }
+.login-page .login-button { min-height: 66px; margin-top: 6px; border-radius: 6px; font-size: 1.3125rem; background: linear-gradient(110deg, #ebcf78, #d4af37 70%, #c5a039); transition: filter .2s, transform .2s, box-shadow .2s; }
+.login-page .login-button:is(:hover, :focus-visible):not(:disabled) { background: linear-gradient(110deg, #ebcf78, #d4af37 70%, #c5a039); filter: brightness(1.06); box-shadow: 0 6px 22px rgba(212,175,55,.18); }
 .show-password { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); padding: 5px; border: 0; background: none; color: #d4af37; font-size: 13px; cursor: pointer; }
 .show-password:hover { color: #f5e6b8; }
 .login-button { display: flex; justify-content: center; align-items: center; gap: 16px; width: 100%; min-height: 54px; margin-top: 30px; border: 1px solid #d4af37; border-radius: 3px; background: #d4af37; color: #08090b; font-size: 16px; font-weight: 700; letter-spacing: .04em; cursor: pointer; transition: background .2s, transform .2s, box-shadow .2s; }
@@ -31,34 +69,51 @@ button:focus-visible, input:focus-visible { outline: 2px solid #f5e6b8; outline-
 .login-button:disabled { opacity: .65; cursor: wait; }
 .login-button span { font-size: 17px; }
 .error-message { margin: 0 0 15px; padding: 12px; border: 1px solid rgba(230,129,120,.3); border-radius: 3px; background: #351d1e; color: #ffd5cf; font-size: 13px; line-height: 1.5; }
-.card-footer { margin-top: 37px; color: #8c8980; text-align: center; font-size: 8px; letter-spacing: .13em; line-height: 2; }
+.card-footer { margin-top: 24px; color: #a3a099; text-align: center; font-size: 11px; letter-spacing: .09em; line-height: 1.65; }
 .card-footer span { color: #b89b4b; margin: 0 5px; }
 .footer-diamond { font-size: 11px; }
-.clock-scene { position: relative; order: 2; width: min(100%, 76vh, 700px); justify-self: center; aspect-ratio: 1; display: grid; place-items: center; }
+.clock-scene { position: fixed; left: 0; top: 50%; transform-origin: right center; transform: translate(-30%, -50%) scale(1.2); width: var(--clock-size); aspect-ratio: 1; display: grid; place-items: center; pointer-events: none; }
 .clock-halo { position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 100px 30px rgba(212,175,55,.11); }
 .clock-face { width: 100%; height: 100%; filter: drop-shadow(0 0 16px rgba(212,175,55,.14)) drop-shadow(0 25px 50px #000); }
-.page-footer { position: absolute; bottom: 43px; left: clamp(32px, 9vw, 150px); right: clamp(32px, 9vw, 150px); display: flex; justify-content: space-between; gap: 15px; color: #777267; font-size: 9px; letter-spacing: .16em; }
+.brand-motto { color: #d8c48a; font: 500 .8rem/1.6 'Segoe UI', Arial, sans-serif; letter-spacing: .13em; text-wrap: balance; }
+.brand-lockup .brand-mark { flex-shrink: 0; }
 .login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 30px; }
 .dashboard-card { width: 100%; max-width: 540px; padding: 45px; background: #15171b; border: 1px solid rgba(212,175,55,.24); border-radius: 6px; }
 .dashboard-label { color: #d4af37; font-weight: bold; font-size: 12px; letter-spacing: 2px; }
 .dashboard-card h1 { margin: 15px 0; font: 30px Georgia, serif; }
 .dashboard-card p { color: #a3a3a3; line-height: 1.6; }
 
-@media (max-width: 850px) {
-    .login-page { display: flex; align-items: flex-end; justify-content: center; padding: 220px 24px 64px; }
+@media (max-width: 960px) {
+    .login-page { --clock-size: min(110vw, 720px); grid-template-columns: minmax(0, 760px); justify-content: center; padding: clamp(80px, 18vh, 160px) 24px 64px; }
     .login-page::before { inset: 12px; }
-    .clock-scene { position: absolute; z-index: -1; width: min(104vw, 600px); right: 50%; top: -350px; transform: translateX(50%); opacity: .7; }
-    .login-card { width: min(100%, 680px); }
-    .page-footer { left: 25px; right: 25px; bottom: 25px; font-size: 8px; }
+    .clock-scene { position: absolute; top: 0; transform: translate(-34%, -58%) scale(1.08); opacity: .48; }
+    .login-page > .login-card { grid-column: 1; width: 100%; }
 }
 @media (max-width: 480px) {
-    .login-page { padding: 165px 20px 65px; }
-    .clock-scene { width: 440px; top: -300px; }
-    .login-card { padding: 34px 27px; }
-    .card-divider { margin: 27px 0 30px; }
-    .welcome-text h1 { font-size: 37px; }
-    .welcome-text p { margin-bottom: 27px; }
-    .card-footer { margin-top: 28px; }
+    .login-page { padding-inline: 18px; }
+    .login-page > .login-card { padding: 32px clamp(20px, 7vw, 32px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    /* Start from a soft silhouette and resolve to the dial's own desktop/mobile opacity. */
+    @keyframes login-clock-enter {
+        from { opacity: 0; filter: blur(2px); }
+    }
+    @keyframes login-card-enter {
+        from { opacity: 0; transform: translateY(12px); filter: blur(3px); }
+    }
+    @keyframes login-detail-enter {
+        from { opacity: 0; translate: 0 5px; }
+    }
+    .login-page > .clock-scene { animation: login-clock-enter 1.6s ease-out; }
+    .login-page > .login-card { animation: login-card-enter 1s ease-out; }
+    .login-page :is(.brand-lockup, .welcome-text h1, .welcome-text p, .input-group, .login-button) {
+        animation: login-detail-enter .55s ease-out var(--enter-delay, 80ms) backwards;
+    }
+    .login-page .welcome-text h1 { --enter-delay: 180ms; }
+    .login-page .welcome-text p { --enter-delay: 280ms; }
+    .login-page .input-group { --enter-delay: 380ms; }
+    .login-page .input-group + .input-group { --enter-delay: 480ms; }
+    .login-page .login-button { --enter-delay: 580ms; }
 }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }

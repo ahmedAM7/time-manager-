@@ -17,7 +17,13 @@ use Illuminate\Validation\ValidationException;
 class ReservationController extends Controller
 {
 
-public function index(Request $request)
+public function mine(Request $request)
+{
+    abort_unless($request->user()->role === 'enseignant', 403);
+    return $this->index($request, true);
+}
+
+public function index(Request $request, bool $mine = false)
 {
     // Get the authenticated user
     $user = $request->user();
@@ -49,12 +55,17 @@ public function index(Request $request)
     $teacherRelation = $user->role === 'enseignant'
         ? 'enseignant:id,nom,prenom,actif'
         : 'enseignant';
-    $query = Reservation::with([
+    $relations = [
         'salle',
         'cours',
         $teacherRelation,
-        'user'
-    ])
+    ];
+    if ($user->role !== 'enseignant') {
+        $relations[] = 'user';
+    }
+    $query = Reservation::with($relations)
+    ->when($user->role === 'enseignant', fn ($query) => $query->select(['id', 'salle_id', 'cours_id', 'enseignant_id', 'date', 'heure_debut', 'heure_fin', 'statut']))
+    ->when($mine, fn ($query) => $query->whereHas('enseignant', fn ($teacher) => $teacher->where('user_id', $user->id)))
     ->when(isset($filters['start_date']), fn ($query) => $query->where('date', '>=', $filters['start_date']))
     ->when(isset($filters['end_date']), fn ($query) => $query->where('date', '<=', $filters['end_date']))
     ->when(isset($filters['salle_id']), fn ($query) => $query->where('salle_id', $filters['salle_id']))

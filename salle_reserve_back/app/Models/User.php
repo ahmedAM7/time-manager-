@@ -34,6 +34,7 @@ class User extends Authenticatable
         'remember_token',
         'login_enabled',
         'auth_version',
+        'must_change_password',
     ];
 
     /**
@@ -41,5 +42,5 @@ class User extends Authenticatable
      *
      * @var array<string, string>
      */
-    protected $casts = ['login_enabled' => 'boolean', 'auth_version' => 'integer'];
+    protected $casts = ['login_enabled' => 'boolean', 'auth_version' => 'integer', 'must_change_password' => 'boolean'];
 }

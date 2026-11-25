@@ -10,10 +10,19 @@ use App\Support\Pagination;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class EnseignantController extends Controller
 {
+    public function myProfile(Request $request)
+    {
+        abort_unless($request->user()->role === 'enseignant', 403);
+        return response()->json([
+            'enseignant' => Enseignant::where('user_id', $request->user()->id)->first(['id', 'nom', 'prenom', 'actif']),
+        ]);
+    }
+
     public function index(Request $request)
     {
         abort_unless(in_array($request->user()->role, ['admin', 'responsable', 'enseignant'], true), 403);
@@ -66,8 +75,17 @@ class EnseignantController extends Controller
     public function store(Request $request)
     {
         $this->requireAdmin($request);
-        $data = $request->validate($this->rules());
+        $accountRules = $request->has('username') || $request->has('password') ? $this->accountRules() : [];
+        $data = $request->validate(array_merge($this->rules(), $accountRules));
+        if ($accountRules && (isset($data['user_id']) || (isset($data['actif']) && ! $data['actif']))) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['username' => 'Le nouveau compte nécessite un profil actif sans compte lié.']);
+        }
         $enseignant = DB::transaction(function () use ($data) {
+            if (isset($data['username'])) {
+                $user = $this->newTeacherAccount($data);
+                $data['user_id'] = $user->id;
+                unset($data['username'], $data['password']);
+            }
             $enseignant = Enseignant::create($data)->fresh();
             if (! $enseignant->actif && $enseignant->user_id) {
                 $this->setLoginAccess($enseignant->user_id, false);
@@ -79,6 +97,40 @@ class EnseignantController extends Controller
             'message' => 'Enseignant créé avec succès.',
             'enseignant' => $enseignant->fresh(),
         ], 201);
+    }
+
+    public function createAccount(Request $request, Enseignant $enseignant)
+    {
+        $this->requireAdmin($request);
+        $data = $request->validate($this->accountRules());
+        return DB::transaction(function () use ($enseignant, $data) {
+            $current = Enseignant::whereKey($enseignant->id)->lockForUpdate()->firstOrFail();
+            if ($current->user_id || ! $current->actif) {
+                return response()->json(['message' => 'Le profil doit être actif et ne pas avoir de compte lié.'], 409);
+            }
+            $user = $this->newTeacherAccount($data);
+            $current->update(['user_id' => $user->id]);
+            return response()->json(['message' => 'Compte de connexion créé avec succès.', 'enseignant' => $current->fresh()], 201);
+        });
+    }
+
+    private function accountRules(): array
+    {
+        return [
+            'username' => ['required', 'string', 'max:255', 'unique:users,username'],
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
+        ];
+    }
+
+    private function newTeacherAccount(array $data): User
+    {
+        $user = new User();
+        $user->username = $data['username'];
+        $user->password = Hash::make($data['password']);
+        $user->role = 'enseignant';
+        $user->must_change_password = true;
+        $user->save();
+        return $user;
     }
 
     public function update(Request $request, Enseignant $enseignant)

@@ -65,5 +65,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role' => \App\Http\Middleware\RequireRole::class,
         'login.enabled' => \App\Http\Middleware\EnsureLoginEnabled::class,
+        'password.changed' => \App\Http\Middleware\RequirePasswordChange::class,
     ];
 }
