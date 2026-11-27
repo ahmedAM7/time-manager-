@@ -99,12 +99,6 @@ public function index(Request $request, bool $mine = false)
 
 $user = $request->user();
 
-if (!in_array($user->role, ['admin', 'responsable', 'enseignant'])) {
-    return response()->json([
-        'message' => 'Accès non autorisé.'
-    ], 403);
-}
-
 if ($user->role === 'enseignant') {
     $isOwner = \App\Models\Enseignant::where('id', $data['enseignant_id'])
         ->where('user_id', $user->id)
@@ -192,12 +186,6 @@ public function update(Request $request, Reservation $reservation)
 {
     // 1. Check the user's permissions
     $user = $request->user();
-
-    if (!in_array($user->role, ['admin', 'responsable', 'enseignant'])) {
-        return response()->json([
-            'message' => 'Accès non autorisé.'
-        ], 403);
-    }
 
     // Teachers can only modify reservations assigned to them
     if ($user->role === 'enseignant') {
@@ -320,13 +308,6 @@ if (
 public function cancel(Request $request, Reservation $reservation)
 {
     $user = $request->user();
-
-    // Check the user's role
-    if (!in_array($user->role, ['admin', 'responsable', 'enseignant'])) {
-        return response()->json([
-            'message' => 'Accès non autorisé.'
-        ], 403);
-    }
 
     // Cancel safely inside a transaction
     return DB::transaction(function () use ($user, $reservation) {

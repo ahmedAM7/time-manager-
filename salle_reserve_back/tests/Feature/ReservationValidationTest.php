@@ -17,7 +17,7 @@ class ReservationValidationTest extends TestCase
 {
     use RefreshDatabase;
 
-    private User $admin;
+    private User $manager;
     private Salle $room;
     private Salle $otherRoom;
     private Cours $course;
@@ -29,8 +29,8 @@ class ReservationValidationTest extends TestCase
         parent::setUp();
         Carbon::setTestNow(Carbon::parse('2026-11-21 09:30:00', 'UTC'));
         CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-11-21 09:30:00', 'UTC'));
-        $this->admin = User::factory()->create(['role' => 'admin']);
-        $this->withToken($this->admin->createToken('test')->plainTextToken);
+        $this->manager = User::factory()->create(['role' => 'responsable']);
+        $this->withToken($this->manager->createToken('test')->plainTextToken);
         $this->room = Salle::create(['nom' => 'A1', 'capacite' => 30, 'localisation' => 'A', 'statut' => 'disponible']);
         $this->otherRoom = Salle::create(['nom' => 'B1', 'capacite' => 30, 'localisation' => 'B', 'statut' => 'disponible']);
         $this->course = Cours::create(['nom' => 'Math']);
@@ -60,7 +60,7 @@ class ReservationValidationTest extends TestCase
     private function reservation(array $overrides = []): Reservation
     {
         return Reservation::create(array_merge($this->data(), [
-            'user_id' => $this->admin->id,
+            'user_id' => $this->manager->id,
             'statut' => 'confirmee',
         ], $overrides));
     }
@@ -208,6 +208,20 @@ class ReservationValidationTest extends TestCase
             'date' => '2026-11-21', 'heure_debut' => '09:00', 'heure_fin' => '10:00',
         ]))->assertUnprocessable()->assertJsonValidationErrors('heure_debut');
         $this->assertDatabaseHas('reservations', ['id' => $future->id, 'date' => '2027-03-12']);
+    }
+
+    public function test_admin_can_read_but_cannot_create_update_or_cancel_even_a_legacy_booking_they_created(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $reservation = $this->reservation(['user_id' => $admin->id]);
+        $this->withToken($admin->createToken('test')->plainTextToken);
+        $this->getJson('/api/reservations')->assertOk()->assertJsonPath('reservations.0.id', $reservation->id);
+        $data = $this->data(['date' => '2027-03-13']);
+        $this->postJson('/api/reservations', $data)->assertForbidden();
+        $this->putJson('/api/reservations/'.$reservation->id, $data)->assertForbidden();
+        $this->patchJson('/api/reservations/'.$reservation->id.'/cancel')->assertForbidden();
+        $this->assertDatabaseCount('reservations', 1);
+        $this->assertDatabaseHas('reservations', ['id' => $reservation->id, 'date' => '2027-03-12', 'statut' => 'confirmee']);
     }
 
     public function test_a_responsable_can_update_and_cancel_another_users_future_reservation(): void

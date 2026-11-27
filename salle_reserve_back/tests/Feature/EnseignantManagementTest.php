@@ -233,10 +233,10 @@ class EnseignantManagementTest extends TestCase
 
     public function test_inactive_teacher_cannot_receive_a_new_or_reassigned_reservation(): void
     {
-        $admin = $this->loginAsRole('admin');
+        $manager = $this->loginAsRole('responsable');
         $teacher = $this->teacher();
         $inactive = $this->teacher(['nom' => 'Inactive', 'email' => 'inactive@example.com', 'actif' => false]);
-        $reservation = $this->reservation($teacher, $admin);
+        $reservation = $this->reservation($teacher, $manager);
         $data = [
             'salle_id' => $reservation->salle_id, 'cours_id' => $reservation->cours_id,
             'enseignant_id' => $inactive->id, 'date' => '2027-02-11',
@@ -250,9 +250,9 @@ class EnseignantManagementTest extends TestCase
 
     public function test_existing_reservation_can_be_updated_after_teacher_deactivation(): void
     {
-        $admin = $this->loginAsRole('admin');
+        $manager = $this->loginAsRole('responsable');
         $teacher = $this->teacher(['actif' => false]);
-        $reservation = $this->reservation($teacher, $admin);
+        $reservation = $this->reservation($teacher, $manager);
         $this->putJson('/api/reservations/'.$reservation->id, [
             'salle_id' => $reservation->salle_id, 'cours_id' => $reservation->cours_id,
             'enseignant_id' => $teacher->id, 'date' => '2027-02-11',

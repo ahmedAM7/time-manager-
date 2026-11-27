@@ -10,7 +10,7 @@ const booking = {
 };
 const page = (items, total = items.length) => ({ reservations: items, pagination: { total, last_page: Math.max(1, Math.ceil(total / 10)) } });
 const query = () => new URL(request.mock.calls[request.mock.calls.length - 1][0], 'http://localhost').searchParams;
-const show = () => render(<AdminDashboard username="admin" onExpired={jest.fn()} />);
+const show = (role = 'admin') => render(<AdminDashboard role={role} username={role} onExpired={jest.fn()} />);
 
 beforeEach(() => request.mockReset());
 
@@ -24,6 +24,8 @@ test('uses the Casablanca day across UTC midnight and pages through confirmed bo
         expect(screen.getByText('08:30 – 09:45')).toBeInTheDocument();
         expect(screen.getByText('Sara Benali')).toBeInTheDocument();
         expect(screen.getByText('11 confirmées')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Emploi du temps' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Nouvelle réservation|^Réservations$|Voir toutes les réservations|^Modifier$|^Annuler$/ })).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Suivant' }));
         expect(await screen.findByText('A-102')).toBeInTheDocument();
         expect(query().get('page')).toBe('2');
@@ -42,7 +44,7 @@ test('shows a retryable error, then the empty state after a successful retry', a
 
 test('opens history without today’s filters and allows selecting cancelled bookings', async () => {
     request.mockResolvedValue(page([]));
-    show();
+    show('responsable');
     await screen.findByText('Aucune réservation confirmée aujourd’hui.');
     fireEvent.click(screen.getByRole('button', { name: /Voir toutes les réservations/ }));
     await screen.findByText('Aucune réservation à afficher.');
@@ -55,7 +57,7 @@ test('opens history without today’s filters and allows selecting cancelled boo
 
 test('menu toggle exposes the navigation and closes after selecting a section', async () => {
     request.mockResolvedValue(page([]));
-    show();
+    show('responsable');
     const menu = screen.getByRole('button', { name: 'Menu' });
     expect(menu).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(menu);

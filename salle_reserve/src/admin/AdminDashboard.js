@@ -34,6 +34,7 @@ export default function AdminDashboard({ role = 'admin', username, busy, error, 
     const today = `${year}-${month}-${day}`;
     const home = section === 'Tableau de bord';
     const canManageDirectories = role === 'admin';
+    const canManageReservations = role === 'responsable';
     const roleName = canManageDirectories ? 'administrateur' : 'responsable de planning';
     function openSection(name) { setSection(name); setMenu(false); setCreating(false); setNotice(null); }
 
@@ -43,6 +44,7 @@ export default function AdminDashboard({ role = 'admin', username, busy, error, 
             <button className="admin-menu" aria-controls="admin-navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
             <div id="admin-navigation" className={`admin-navigation ${menu ? 'is-open' : ''}`}>
                 <nav aria-label={`Navigation ${roleName}`}>{sections.map(([name, icon]) => {
+                    if (name === 'Réservations' && !canManageReservations) return null;
                     return <button key={name}
                         aria-current={section === name ? 'page' : undefined} onClick={() => openSection(name)}>
                         <span aria-hidden="true">{icon}</span>{name}</button>;
@@ -54,19 +56,19 @@ export default function AdminDashboard({ role = 'admin', username, busy, error, 
         <main className="admin-main">
             <header className="admin-heading"><div><span className="admin-kicker">{canManageDirectories ? 'ADMINISTRATION' : 'PLANNING'}</span>
                 <h1>{section}</h1><time dateTime={today}>{titleFormat.format(now)}</time></div>
-                {!creating && (home || section === 'Réservations') && <div className="admin-action"><button onClick={() => { setCreating(true); setMenu(false); setNotice(null); }}>+ Nouvelle réservation</button></div>}
+                {canManageReservations && !creating && (home || section === 'Réservations') && <div className="admin-action"><button onClick={() => { setCreating(true); setMenu(false); setNotice(null); }}>+ Nouvelle réservation</button></div>}
             </header>
             {error && <p role="alert" className="error-message">{error}</p>}
             {notice && <div className="rooms-toast" role="status">{notice.text}<button aria-label="Fermer le message" onClick={() => setNotice(null)}>×</button></div>}
-            {creating ? <ReservationForm today={today} onExpired={onExpired} onCancel={() => setCreating(false)}
+            {canManageReservations && creating ? <ReservationForm today={today} onExpired={onExpired} onCancel={() => setCreating(false)}
                 onSaved={text => { setNotice({ text }); setCreating(false); }} /> :
                 section === 'Salles' ? <AdminRooms onExpired={onExpired} readOnly={!canManageDirectories} /> :
                 section === 'Enseignants' ? <AdminTeachers onExpired={onExpired} readOnly={!canManageDirectories} /> :
                 section === 'Cours' ? <AdminCourses onExpired={onExpired} readOnly={!canManageDirectories} /> :
                 section === 'Emploi du temps' ? <AdminTimetable today={today} onExpired={onExpired} /> :
                 <AdminSchedule key={home ? today : 'history'} day={home ? today : null} today={today} onExpired={onExpired}
-                    onSaved={text => setNotice({ text })}
-                    onHistory={() => openSection('Réservations')} />}
+                    readOnly={!canManageReservations} onSaved={text => setNotice({ text })}
+                    onHistory={canManageReservations ? () => openSection('Réservations') : undefined} />}
         </main>
     </div>;
 }

@@ -4,7 +4,7 @@ import ReservationForm from './ReservationForm';
 import ReservationCancellation from './ReservationCancellation';
 import { canManage, casablancaMinute } from './reservationAccess';
 
-export default function AdminSchedule({ day, today, onExpired, onHistory, onSaved, own = false }) {
+export default function AdminSchedule({ day, today, onExpired, onHistory, onSaved, own = false, readOnly = false }) {
     const [action, setAction] = useState(null);
     const [status, setStatus] = useState('');
     const { page, setPage, result, failed, retry } = useReservationPage({ day, status: day ? 'confirmee' : status, onExpired, endpoint: own ? '/api/mes-reservations' : '/api/reservations' });
@@ -14,9 +14,11 @@ export default function AdminSchedule({ day, today, onExpired, onHistory, onSave
     const now = casablancaMinute();
     function back() { setAction(null); retry(); }
     function saved(message) { onSaved(message); back(); }
-    if (action && !canManage(action.booking, now)) return <section className="agenda-panel rooms rooms-confirm"><p>Cette réservation a déjà commencé.</p><button onClick={back}>Retour à la liste</button></section>;
-    if (action?.type === 'edit') return <ReservationForm today={today} reservation={action.booking} teacherProfile={own ? action.booking.enseignant : undefined} onCancel={back} onSaved={saved} onExpired={onExpired} />;
-    if (action?.type === 'cancel') return <ReservationCancellation booking={action.booking} onBack={back} onSaved={saved} onExpired={onExpired} />;
+    if (!readOnly && action) {
+        if (!canManage(action.booking, now)) return <section className="agenda-panel rooms rooms-confirm"><p>Cette réservation a déjà commencé.</p><button onClick={back}>Retour à la liste</button></section>;
+        if (action.type === 'edit') return <ReservationForm today={today} reservation={action.booking} teacherProfile={own ? action.booking.enseignant : undefined} onCancel={back} onSaved={saved} onExpired={onExpired} />;
+        if (action.type === 'cancel') return <ReservationCancellation booking={action.booking} onBack={back} onSaved={saved} onExpired={onExpired} />;
+    }
     return <section className="agenda-panel" aria-labelledby="agenda-title">
         <header className="agenda-panel-head">
             <div><span className="admin-kicker">{day ? 'PLANNING QUOTIDIEN' : 'REGISTRE DES SALLES'}</span>
@@ -32,19 +34,19 @@ export default function AdminSchedule({ day, today, onExpired, onHistory, onSave
         : !result ? <p className="agenda-state" role="status">Chargement des réservations…</p>
         : !result.reservations.length ? <p className="agenda-state">{day ? 'Aucune réservation confirmée aujourd’hui.' : status === 'annulee' ? 'Aucune réservation annulée.' : 'Aucune réservation à afficher.'}</p>
         : <table className="agenda-table" aria-labelledby="agenda-title"><thead><tr>
-            {!day && <th>Date</th>}<th>Horaire</th><th>Salle</th><th>Cours</th><th>Enseignant</th>{!day && <th>Statut</th>}<th>Actions</th>
+            {!day && <th>Date</th>}<th>Horaire</th><th>Salle</th><th>Cours</th><th>Enseignant</th>{!day && <th>Statut</th>}{!readOnly && <th>Actions</th>}
         </tr></thead><tbody>{result.reservations.map(r => <tr key={r.id}>
             {!day && <td data-label="Date">{r.date.split('-').reverse().join('/')}</td>}
             <td data-label="Horaire" className="agenda-time">{r.heure_debut.slice(0, 5)} – {r.heure_fin.slice(0, 5)}</td>
             <td data-label="Salle">{r.salle.nom}</td><td data-label="Cours">{r.cours.nom}</td>
             <td data-label="Enseignant">{r.enseignant.prenom} {r.enseignant.nom}</td>
             {!day && <td data-label="Statut">{r.statut === 'annulee' ? 'Annulée' : 'Confirmée'}</td>}
-            <td data-label="Actions">{canManage(r, now) ? <div className="rooms-buttons">
+            {!readOnly && <td data-label="Actions">{canManage(r, now) ? <div className="rooms-buttons">
                 <button className="agenda-link" onClick={() => { if (canManage(r)) setAction({ type: 'edit', booking: r }); }}>Modifier</button>
                 <button className="agenda-link" onClick={() => { if (canManage(r)) setAction({ type: 'cancel', booking: r }); }}>Annuler</button>
-            </div> : 'Lecture seule'}</td>
+            </div> : 'Lecture seule'}</td>}
         </tr>)}</tbody></table>}
         <ReservationPages page={page} last={result?.pagination.last_page} setPage={setPage} />
-        {day && <footer><button className="agenda-link" onClick={onHistory}>Voir toutes les réservations <span aria-hidden="true">→</span></button></footer>}
+        {day && onHistory && <footer><button className="agenda-link" onClick={onHistory}>Voir toutes les réservations <span aria-hidden="true">→</span></button></footer>}
     </section>;
 }

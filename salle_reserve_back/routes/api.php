@@ -54,12 +54,9 @@ Route::delete('/cours/{cours}', [CoursController::class, 'destroy']);
 Route::get('/reservations', [ReservationController::class, 'index']);
 Route::get('/mes-reservations', [ReservationController::class, 'mine']);
 Route::get('/timetable', [TimetableController::class, 'index']);
-    // Create a reservation
-    Route::post('/reservations', [
-        ReservationController::class,
-        'store'
-    ]);
-    
-Route::put('/reservations/{reservation}', [ReservationController::class, 'update']);
-Route::patch('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel']);
+    Route::middleware('role:responsable,enseignant')->group(function () {
+        Route::post('/reservations', [ReservationController::class, 'store']);
+        Route::put('/reservations/{reservation}', [ReservationController::class, 'update']);
+        Route::patch('/reservations/{reservation}/cancel', [ReservationController::class, 'cancel']);
+    });
 });

@@ -42,7 +42,9 @@ An administrator deactivating a teacher profile (`PUT /api/enseignants/{id}` wit
 
 An admin can create a teacher profile and its login together by supplying `username`, `password`, and `password_confirmation` to `POST /api/enseignants`, or add a login to an existing active unlinked profile with `POST /api/enseignants/{id}/account`. Passwords require at least eight characters and are stored hashed. These accounts must change their password on first sign-in: `POST /api/password` requires `current_password`, `password`, and `password_confirmation`. Protected API routes are blocked until then, except current-user, password-change and logout routes. Changing a password revokes bearer tokens and invalidates other browser sessions; an active browser session can continue after the change. Existing profiles and accounts are not forced to change their passwords. No password is sent by email; the admin must communicate temporary credentials securely.
 
-Reservations use the `Africa/Casablanca` timezone. Create and update requests accept dates as `YYYY-MM-DD` and times as `HH:MM`; the start must be strictly in the future. Already-started reservations remain viewable but cannot be edited or cancelled, and there is no admin exception. These rules do not change existing records.
+Admins manage directories and consult reservations and the timetable in read-only mode. Planning managers (`responsable`) can book for any teacher. Teachers (`enseignant`) can book only for themselves and manage only reservations assigned to their linked profile. Admin attempts to create, update or cancel reservations return HTTP 403, even for bookings they previously created.
+
+Reservations use the `Africa/Casablanca` timezone. Create and update requests accept dates as `YYYY-MM-DD` and times as `HH:MM`; the start must be strictly in the future. Already-started reservations remain viewable but cannot be edited or cancelled.
 
 ## Timetable API
 

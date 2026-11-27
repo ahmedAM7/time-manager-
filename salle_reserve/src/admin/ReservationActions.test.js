@@ -10,7 +10,7 @@ const page = (key, items) => ({ [key]: items, pagination: { last_page: 1, total:
 const click = name => fireEvent.click(screen.getByRole('button', { name }));
 async function history(items) {
     request.mockReset().mockResolvedValueOnce(page('reservations', [])).mockResolvedValueOnce(page('reservations', items));
-    render(<AdminDashboard username="admin" onExpired={jest.fn()} />);
+    render(<AdminDashboard role="responsable" username="planning" onExpired={jest.fn()} />);
     click('Réservations'); await screen.findByRole('table');
 }
 

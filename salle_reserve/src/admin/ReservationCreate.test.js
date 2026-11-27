@@ -10,7 +10,7 @@ const created = { id: 71, salle: { nom: 'Amphi A' }, cours: { nom: 'Analyse' }, 
 
 async function openForm(fromHistory = false) {
     request.mockReset().mockResolvedValueOnce(rows('reservations', []));
-    render(<AdminDashboard username="admin" onExpired={jest.fn()} />);
+    render(<AdminDashboard role="responsable" username="planning" onExpired={jest.fn()} />);
     await screen.findByText('Aucune réservation confirmée aujourd’hui.');
     if (fromHistory) {
         request.mockResolvedValueOnce(rows('reservations', []));
