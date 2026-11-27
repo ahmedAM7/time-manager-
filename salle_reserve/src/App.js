@@ -1,5 +1,5 @@
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import { login, request } from './api';
 import Clock from './Clock';
@@ -27,6 +27,8 @@ function App() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [busy, setBusy] = useState(false);
+    const clockRef = useRef(null);
+    const cardRef = useRef(null);
 
     useEffect(() => {
         let active = true;
@@ -45,6 +47,7 @@ function App() {
     // Handle form submission
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (busy) return;
 
         setError('');
 
@@ -56,8 +59,19 @@ function App() {
         setBusy(true);
         try {
             const result = await login(username.trim(), password);
-            setUser(result.user);
             setPassword('');
+            const clock = clockRef.current;
+            if (!clock) return;
+            const card = cardRef.current;
+            if (clock.animate && card?.animate && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+                const timing = { duration: 650, easing: 'cubic-bezier(.45, 0, .55, 1)', fill: 'forwards' };
+                await Promise.allSettled([
+                    clock.animate([{ translate: '0%' }, { translate: '-100%' }], timing).finished,
+                    card.animate([{ translate: '0' }, { translate: '100vw' }], timing).finished,
+                ]);
+            }
+            if (!clock.isConnected) return;
+            setUser(result.user);
             navigate(`/dashboard/${result.user.role}`);
         } catch (err) {
             setError(err.status === 422 ? 'Le nom d’utilisateur ou le mot de passe est incorrect.' :
@@ -120,8 +134,8 @@ function App() {
 
     return (
         <main className="login-page">
-            <Clock />
-            <section className="login-card" aria-labelledby="login-title">
+            <Clock sceneRef={clockRef} />
+            <section ref={cardRef} className="login-card" aria-labelledby="login-title">
                 <div className="brand-lockup">
                     <span className="brand-mark" aria-hidden="true">✦</span>
                     <span className="brand-motto">VOTRE TEMPS, NOTRE PRIORITÉ.</span>

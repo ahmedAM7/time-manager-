@@ -19,10 +19,27 @@ test('signs in and displays the dashboard for the user role', async () => {
         .mockResolvedValueOnce(response(204, null))
         .mockResolvedValueOnce(response(200, { user: { username: 'teacher', role: 'enseignant' } }))
         .mockResolvedValueOnce(response(200, { reservations: [], pagination: { total: 0, last_page: 1 } }));
-    render(<App />);
+    const { container } = render(<App />);
     fireEvent.change(await screen.findByLabelText('Nom d’utilisateur'), { target: { value: 'teacher' } });
     fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'password' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
+    const originalMatchMedia = window.matchMedia;
+    const clock = container.querySelector('.clock-scene');
+    let finish;
+    const finished = new Promise(resolve => { finish = resolve; });
+    clock.animate = jest.fn(() => ({ finished: Promise.resolve() }));
+    const card = container.querySelector('.login-card');
+    card.animate = jest.fn(() => ({ finished }));
+    try {
+        window.matchMedia = () => ({ matches: true });
+        fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
+        await waitFor(() => expect(clock.animate).toHaveBeenCalledTimes(1));
+        expect(card.animate).toHaveBeenCalledTimes(1);
+        expect(window.location.pathname).toBe('/');
+        expect(screen.getByRole('button', { name: 'Connexion…' })).toBeDisabled();
+    } finally {
+        window.matchMedia = originalMatchMedia;
+        finish();
+    }
     expect(await screen.findByRole('heading', { name: 'Mes cours du jour' })).toBeInTheDocument();
     expect(await screen.findByText('Aucun cours confirmé pour aujourd’hui.')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/dashboard/enseignant');

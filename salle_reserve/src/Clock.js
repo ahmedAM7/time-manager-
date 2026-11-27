@@ -12,7 +12,7 @@ export function clockAngles(date) {
     return { second: seconds * 6, minute: minutes * 6, hour: (Number(parts.hour) % 12 + minutes / 60) * 30 };
 }
 
-export default function Clock() {
+export default function Clock({ sceneRef }) {
     const [now, setNow] = useState(() => new Date());
 
     useEffect(() => {
@@ -22,7 +22,7 @@ export default function Clock() {
 
     const angles = clockAngles(now);
     return (
-        <div className="clock-scene" aria-hidden="true">
+        <div ref={sceneRef} className="clock-scene" aria-hidden="true">
             <div className="clock-halo" />
             <svg className="clock-face" viewBox="0 0 700 700" fill="none">
                 <defs>
