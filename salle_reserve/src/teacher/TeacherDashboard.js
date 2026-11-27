@@ -6,6 +6,7 @@ import AdminRooms from '../admin/AdminRooms';
 import AdminCourses from '../admin/AdminCourses';
 import AdminSchedule from '../admin/AdminSchedule';
 import TeacherCreate from './TeacherCreate';
+import Icon from '../Icon';
 
 const dateFormat = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' });
 const labelFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Africa/Casablanca', dateStyle: 'full' });
@@ -30,11 +31,13 @@ export default function TeacherDashboard({ username, onLogout, onExpired, busy, 
     const today = `${year}-${month}-${day}`;
     const { result, failed, retry, page, setPage } = useReservationPage({ day: today, status: 'confirmee', onExpired, endpoint: '/api/mes-reservations' });
     return <div className="admin-shell">
-        <aside className="admin-sidebar"><div className="admin-brand"><span aria-hidden="true">✦</span><strong>Espace enseignant</strong></div>
+        <aside className="admin-sidebar"><div className="admin-brand"><strong>Espace enseignant</strong></div>
             <button className="admin-menu" aria-controls="teacher-navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
             <div id="teacher-navigation" className={`admin-navigation ${menu ? 'is-open' : ''}`}><nav aria-label="Navigation enseignant">
                 {['Mes cours du jour', 'Mes réservations', 'Emploi du temps', 'Salles', 'Cours'].map(name => <button key={name} aria-current={section === name ? 'page' : undefined}
-                    onClick={() => { setSection(name); setMenu(false); setCreating(false); setNotice(''); }}>{name}</button>)}</nav>
+                    onClick={() => { setSection(name); setMenu(false); setCreating(false); setNotice(''); }}>
+                    {name === 'Mes cours du jour' && <span><Icon name="home" /></span>}
+                    {name === 'Salles' && <span><Icon name="school" /></span>}{name}</button>)}</nav>
                 <div className="admin-account"><span>Connecté en tant que <strong>{username}</strong></span>
                     <button disabled={busy} onClick={onLogout}>{busy ? 'Déconnexion…' : 'Se déconnecter'}</button></div></div>
         </aside>

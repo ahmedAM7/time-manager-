@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { request } from '../api';
+import { SearchInput } from '../Icon';
 import useDirectory from './useDirectory';
 import './AdminRooms.css';
 
@@ -72,7 +73,7 @@ export default function AdminCourses({ onExpired, readOnly = false, ownCourses =
             <header className="agenda-panel-head"><div><span className="admin-kicker">CATALOGUE PÉDAGOGIQUE</span><h2>Liste des cours</h2></div>
                 {showActions && <button className="primary" onClick={() => begin('create')}>+ Ajouter un cours</button>}</header>
             <form className="rooms-filters" onSubmit={e => { e.preventDefault(); apply(draft); }}>
-                <label>Rechercher par nom<input type="search" value={draft} maxLength={255} onChange={e => setDraft(e.target.value)} /></label>
+                <label>Rechercher par nom<SearchInput value={draft} maxLength={255} onChange={e => setDraft(e.target.value)} /></label>
                 <div className="rooms-buttons"><button>Rechercher</button><button type="button" onClick={() => { setDraft(''); apply(''); }}>Réinitialiser</button></div></form>
             {failed ? <div className="agenda-state"><p role="alert">Impossible de charger les cours.</p><button onClick={refresh}>Réessayer</button></div> :
                 !list ? <p className="agenda-state" role="status">Chargement des cours…</p> : !list.cours.length ? <p className="agenda-state">Aucun cours trouvé.</p> : <>

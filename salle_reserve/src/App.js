@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import './App.css';
 import { login, request } from './api';
 import Clock from './Clock';
+import Icon from './Icon';
 import AdminDashboard from './admin/AdminDashboard';
 import PasswordChange from './PasswordChange';
 import TeacherDashboard from './teacher/TeacherDashboard';
@@ -136,10 +137,7 @@ function App() {
         <main className="login-page">
             <Clock sceneRef={clockRef} />
             <section ref={cardRef} className="login-card" aria-labelledby="login-title">
-                <div className="brand-lockup">
-                    <span className="brand-mark" aria-hidden="true">✦</span>
-                    <span className="brand-motto">VOTRE TEMPS, NOTRE PRIORITÉ.</span>
-                </div>
+                <div className="brand-motto">VOTRE TEMPS, NOTRE PRIORITÉ.</div>
                 <div className="card-divider" aria-hidden="true">
                     <svg width="42" height="16" viewBox="0 0 42 16" focusable="false">
                         <path d="M1 6v4 M11 4v8 M21 1v14 M31 4v8 M41 6v4" stroke="currentColor" />
@@ -181,10 +179,10 @@ function App() {
                     </div>
                     {error && <div className="error-message" role="alert">{error}</div>}
                     <button type="submit" className="login-button" disabled={busy}>
-                        {busy ? 'Connexion…' : 'Se connecter'} <span aria-hidden="true">↗</span>
+                        {busy ? 'Connexion…' : 'Se connecter'} <Icon name="login" />
                     </button>
                 </form>
-                <div className="card-footer"><span className="footer-diamond">✦</span> RÉSERVATION DES SALLES <span>·</span> EMPLOIS DU TEMPS</div>
+                <div className="card-footer">RÉSERVATION DES SALLES <span>·</span> EMPLOIS DU TEMPS</div>
             </section>
         </main>
     );

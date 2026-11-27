@@ -11,6 +11,9 @@ export default function AdminSchedule({ day, today, onExpired, onHistory, onSave
     const views = { '': 'Toutes les réservations', confirmee: 'Réservations confirmées', annulee: 'Réservations annulées' };
 
     const total = result?.pagination.total;
+    const emptyMessage = day ? 'Aucune réservation confirmée aujourd’hui.'
+        : status === 'annulee' ? 'Aucune réservation annulée.'
+        : readOnly && !status && total === 0 ? 'Aucune réservation enregistrée.' : 'Aucune réservation à afficher.';
     const now = casablancaMinute();
     function back() { setAction(null); retry(); }
     function saved(message) { onSaved(message); back(); }
@@ -32,7 +35,7 @@ export default function AdminSchedule({ day, today, onExpired, onHistory, onSave
         {failed ? <div className="agenda-state"><p role="alert">Impossible de charger les réservations.</p>
             <button onClick={retry}>Réessayer</button></div>
         : !result ? <p className="agenda-state" role="status">Chargement des réservations…</p>
-        : !result.reservations.length ? <p className="agenda-state">{day ? 'Aucune réservation confirmée aujourd’hui.' : status === 'annulee' ? 'Aucune réservation annulée.' : 'Aucune réservation à afficher.'}</p>
+        : !result.reservations.length ? <p className="agenda-state">{emptyMessage}</p>
         : <table className="agenda-table" aria-labelledby="agenda-title"><thead><tr>
             {!day && <th>Date</th>}<th>Horaire</th><th>Salle</th><th>Cours</th><th>Enseignant</th>{!day && <th>Statut</th>}{!readOnly && <th>Actions</th>}
         </tr></thead><tbody>{result.reservations.map(r => <tr key={r.id}>

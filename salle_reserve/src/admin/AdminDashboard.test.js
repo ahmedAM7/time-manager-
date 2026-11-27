@@ -42,6 +42,24 @@ test('shows a retryable error, then the empty state after a successful retry', a
     expect(await screen.findByText('Aucune réservation confirmée aujourd’hui.')).toBeInTheDocument();
 });
 
+test('admin can open read-only history on an empty day and see cancelled reservations across dates', async () => {
+    request.mockResolvedValueOnce(page([])).mockResolvedValueOnce(page([{ ...booking, statut: 'annulee' }]));
+    show();
+    await screen.findByText('Aucune réservation confirmée aujourd’hui.');
+    fireEvent.click(screen.getByRole('button', { name: 'Historique des réservations' }));
+    expect(await screen.findByText('Annulée')).toBeInTheDocument();
+    expect(Object.fromEntries(query())).toEqual({ page: '1', per_page: '10' });
+    expect(screen.queryByRole('columnheader', { name: 'Actions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Nouvelle réservation/ })).not.toBeInTheDocument();
+});
+
+test('admin history displays an empty register when no bookings exist', async () => {
+    request.mockResolvedValue(page([]));
+    show();
+    fireEvent.click(screen.getByRole('button', { name: 'Historique des réservations' }));
+    expect(await screen.findByText('Aucune réservation enregistrée.')).toBeInTheDocument();
+});
+
 test('opens history without today’s filters and allows selecting cancelled bookings', async () => {
     request.mockResolvedValue(page([]));
     show('responsable');

@@ -15,7 +15,7 @@
 .admin-shell button:disabled { cursor: default; }
 .admin-sidebar { display: flex; flex-direction: column; background: #121316; border-right: 1px solid var(--line); padding: 32px 16px; }
 .admin-brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 28px; }
-.admin-brand span { color: var(--gold); font-size: 26px; }
+.admin-navigation nav svg { vertical-align: middle; }
 .admin-brand strong { font: 20px Georgia, serif; }
 .admin-navigation { display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
 .admin-navigation nav { display: grid; gap: 6px; }

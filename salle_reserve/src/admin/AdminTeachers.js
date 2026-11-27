@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { request } from '../api';
+import { SearchInput } from '../Icon';
 import useDirectory from './useDirectory';
 import './AdminRooms.css';
 
@@ -95,7 +96,7 @@ export default function AdminTeachers({ onExpired, readOnly = false }) {
                 <header className="agenda-panel-head"><div><span className="admin-kicker">CORPS ENSEIGNANT</span><h2>Liste des enseignants</h2></div>
                     {!readOnly && <button className="primary" onClick={() => begin('create')}>+ Ajouter un enseignant</button>}</header>
                 <form className="rooms-filters" onSubmit={e => { e.preventDefault(); apply(draft); }}>
-                    <label>Nom, prénom ou e-mail<input type="search" maxLength={255} value={draft} onChange={e => setDraft(e.target.value)} /></label>
+                    <label>Nom, prénom ou e-mail<SearchInput maxLength={255} value={draft} onChange={e => setDraft(e.target.value)} /></label>
                     <div className="rooms-buttons"><button>Rechercher</button><button type="button" onClick={() => { setDraft(''); apply(''); }}>Réinitialiser</button></div></form>
                 {failed ? <div className="agenda-state"><p role="alert">Impossible de charger les enseignants.</p><button onClick={refresh}>Réessayer</button></div> :
                     !list ? <p className="agenda-state" role="status">Chargement des enseignants…</p> :

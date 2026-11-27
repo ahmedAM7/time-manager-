@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { request } from '../api';
+import { SearchInput } from '../Icon';
 import './AdminRooms.css';
 
 const statuses = { disponible: 'Disponible', maintenance: 'En maintenance', inactive: 'Inactive' };
@@ -106,7 +107,7 @@ export default function AdminRooms({ onExpired, readOnly = false }) {
             <header className="agenda-panel-head"><div><span className="admin-kicker">GESTION DES ESPACES</span><h2>Liste des salles</h2></div>
                 {!readOnly && <button className="primary" onClick={() => begin('create')}>+ Ajouter une salle</button>}</header>
             <form className="rooms-filters" onSubmit={e => { e.preventDefault(); setFilters({ ...draft }); setPage(1); }}>
-                <label>Nom ou localisation<input type="search" maxLength={255} value={draft.search} onChange={e => setDraft({ ...draft, search: e.target.value })} /></label>
+                <label>Nom ou localisation<SearchInput maxLength={255} value={draft.search} onChange={e => setDraft({ ...draft, search: e.target.value })} /></label>
                 <label>Statut<select value={draft.statut} onChange={e => setDraft({ ...draft, statut: e.target.value })}><option value="">Tous</option>{statusOptions}</select></label>
                 <label>Capacité minimale<input type="number" min="1" max="4294967295" step="1" value={draft.min_capacite} onChange={e => setDraft({ ...draft, min_capacite: e.target.value })} /></label>
                 <div className="rooms-buttons"><button>Rechercher</button><button type="button" onClick={() => { setDraft(emptyFilters); setFilters(emptyFilters); setPage(1); }}>Réinitialiser</button></div>

@@ -16,3 +16,6 @@
 .rooms-toast button { padding: 3px 8px; }
 @media (max-width: 800px) { .rooms .agenda-table td { width: 100%; } }
 .rooms textarea { box-sizing: border-box; width: 100%; resize: vertical; background: #222327; color: #f8f7f3; border: 1px solid #505052; border-radius: 4px; padding: 9px 12px; font: inherit; }
+.directory-search { position: relative; display: block; min-width: 0; }
+.directory-search svg { position: absolute; top: 50%; left: 12px; width: 20px; height: 20px; transform: translateY(-50%); pointer-events: none; }
+.rooms .directory-search input { padding-left: 42px; }

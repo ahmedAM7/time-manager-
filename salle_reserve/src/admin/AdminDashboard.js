@@ -6,13 +6,14 @@ import AdminCourses from './AdminCourses';
 import ReservationForm from './ReservationForm';
 import AdminTimetable from './AdminTimetable';
 import './AdminDashboard.css';
+import Icon from '../Icon';
 
 const timezone = 'Africa/Casablanca';
 const dayFormat = new Intl.DateTimeFormat('fr-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
 const titleFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: timezone, dateStyle: 'full' });
-const sections = [
-    ['Tableau de bord', '▦'], ['Salles', '▤'], ['Enseignants', '♙'],
-    ['Cours', '▥'], ['Réservations', '▣'], ['Emploi du temps', '◷'],
+const sections = reservationSection => [
+    ['Tableau de bord', <Icon name="home" />], ['Salles', <Icon name="school" />], ['Enseignants', '♙'],
+    ['Cours', '▥'], [reservationSection, '▣'], ['Emploi du temps', '◷'],
 ];
 
 export default function AdminDashboard({ role = 'admin', username, busy, error, onLogout, onExpired }) {
@@ -35,16 +36,16 @@ export default function AdminDashboard({ role = 'admin', username, busy, error, 
     const home = section === 'Tableau de bord';
     const canManageDirectories = role === 'admin';
     const canManageReservations = role === 'responsable';
+    const reservationSection = canManageReservations ? 'Réservations' : 'Historique des réservations';
     const roleName = canManageDirectories ? 'administrateur' : 'responsable de planning';
     function openSection(name) { setSection(name); setMenu(false); setCreating(false); setNotice(null); }
 
     return <div className="admin-shell">
         <aside className="admin-sidebar">
-            <div className="admin-brand"><span aria-hidden="true">✦</span><strong>Espace {roleName}</strong></div>
+            <div className="admin-brand"><strong>Espace {roleName}</strong></div>
             <button className="admin-menu" aria-controls="admin-navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
             <div id="admin-navigation" className={`admin-navigation ${menu ? 'is-open' : ''}`}>
-                <nav aria-label={`Navigation ${roleName}`}>{sections.map(([name, icon]) => {
-                    if (name === 'Réservations' && !canManageReservations) return null;
+                <nav aria-label={`Navigation ${roleName}`}>{sections(reservationSection).map(([name, icon]) => {
                     return <button key={name}
                         aria-current={section === name ? 'page' : undefined} onClick={() => openSection(name)}>
                         <span aria-hidden="true">{icon}</span>{name}</button>;
