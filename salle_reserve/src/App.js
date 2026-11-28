@@ -111,7 +111,7 @@ function App() {
     if (loading) return <div className="login-container" role="status">Chargement de votre session…</div>;
     if (user?.must_change_password) return <PasswordChange busy={busy} onLogout={handleLogout} onComplete={() => setUser({ ...user, must_change_password: false })} />;
     if (user?.role === 'enseignant') return <TeacherDashboard username={user.username} busy={busy} error={error} onLogout={handleLogout} onExpired={handleExpired} />;
-    if (['admin', 'responsable'].includes(user?.role)) return <AdminDashboard role={user.role} username={user.username} busy={busy} error={error}
+    if (['admin', 'responsable'].includes(user?.role)) return <AdminDashboard role={user.role} username={user.username} userId={user.id} onRename={username => setUser(current => ({ ...current, username }))} busy={busy} error={error}
         onLogout={handleLogout} onExpired={handleExpired} />;
 
     if (user) {

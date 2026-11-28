@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\SalleController;
 use App\Http\Controllers\Api\EnseignantController;
 use App\Http\Controllers\Api\CoursController;
 use App\Http\Controllers\Api\TimetableController;
+use App\Http\Controllers\Api\StaffAccountController;
 use App\Http\Controllers\PasswordController;
 // Authentication
 Route::post('/login', [AuthController::class, 'login'])
@@ -27,6 +28,14 @@ Route::middleware(['auth:sanctum', 'login.enabled', 'password.changed'])->group(
 
     // Logout
     Route::post('/logout', [AuthController::class, 'logout']);
+
+    Route::middleware('role:admin')->prefix('comptes/{role}')
+        ->where(['role' => 'admin|responsable', 'id' => '[0-9]+'])->group(function () {
+            Route::get('/', [StaffAccountController::class, 'index']);
+            Route::post('/', [StaffAccountController::class, 'store']);
+            Route::put('/{id}', [StaffAccountController::class, 'update']);
+            Route::delete('/{id}', [StaffAccountController::class, 'destroy']);
+        });
 
 
 

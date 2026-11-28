@@ -26,6 +26,7 @@ beforeEach(() => {
 test('responsable session sees today and the weekly timetable', async () => {
     render(<App />);
     expect(await screen.findByText('Espace responsable de planning')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Comptes' })).not.toBeInTheDocument();
     expect(window.location.pathname).toBe('/dashboard/responsable');
     expect(await screen.findByText('Réservations du jour')).toBeInTheDocument();
     click('Emploi du temps');

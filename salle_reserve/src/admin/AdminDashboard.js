@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import AdminSchedule from './AdminSchedule';
 import AdminRooms from './AdminRooms';
 import AdminTeachers from './AdminTeachers';
+import AdminAccounts from './AdminAccounts';
 import AdminCourses from './AdminCourses';
 import ReservationForm from './ReservationForm';
 import AdminTimetable from './AdminTimetable';
@@ -11,12 +12,12 @@ import Icon from '../Icon';
 const timezone = 'Africa/Casablanca';
 const dayFormat = new Intl.DateTimeFormat('fr-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
 const titleFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: timezone, dateStyle: 'full' });
-const sections = reservationSection => [
+const sections = (reservationSection, isAdmin) => [
     ['Tableau de bord', <Icon name="home" />], ['Salles', <Icon name="school" />], ['Enseignants', '♙'],
-    ['Cours', '▥'], [reservationSection, '▣'], ['Emploi du temps', '◷'],
+    ...(isAdmin ? [['Comptes', '☷']] : []), ['Cours', '▥'], [reservationSection, '▣'], ['Emploi du temps', '◷'],
 ];
 
-export default function AdminDashboard({ role = 'admin', username, busy, error, onLogout, onExpired }) {
+export default function AdminDashboard({ role = 'admin', username, userId, onRename, busy, error, onLogout, onExpired }) {
     const [section, setSection] = useState('Tableau de bord');
     const [menu, setMenu] = useState(false);
     const [creating, setCreating] = useState(false);
@@ -45,7 +46,7 @@ export default function AdminDashboard({ role = 'admin', username, busy, error, 
             <div className="admin-brand"><strong>Espace {roleName}</strong></div>
             <button className="admin-menu" aria-controls="admin-navigation" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
             <div id="admin-navigation" className={`admin-navigation ${menu ? 'is-open' : ''}`}>
-                <nav aria-label={`Navigation ${roleName}`}>{sections(reservationSection).map(([name, icon]) => {
+                <nav aria-label={`Navigation ${roleName}`}>{sections(reservationSection, canManageDirectories).map(([name, icon]) => {
                     return <button key={name}
                         aria-current={section === name ? 'page' : undefined} onClick={() => openSection(name)}>
                         <span aria-hidden="true">{icon}</span>{name}</button>;
@@ -65,6 +66,7 @@ export default function AdminDashboard({ role = 'admin', username, busy, error, 
                 onSaved={text => { setNotice({ text }); setCreating(false); }} /> :
                 section === 'Salles' ? <AdminRooms onExpired={onExpired} readOnly={!canManageDirectories} /> :
                 section === 'Enseignants' ? <AdminTeachers onExpired={onExpired} readOnly={!canManageDirectories} /> :
+                section === 'Comptes' && canManageDirectories ? <AdminAccounts userId={userId} onRename={onRename} onExpired={onExpired} /> :
                 section === 'Cours' ? <AdminCourses onExpired={onExpired} readOnly={!canManageDirectories} /> :
                 section === 'Emploi du temps' ? <AdminTimetable today={today} onExpired={onExpired} /> :
                 <AdminSchedule key={home ? today : 'history'} day={home ? today : null} today={today} onExpired={onExpired}
