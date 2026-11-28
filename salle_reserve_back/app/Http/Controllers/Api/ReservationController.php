@@ -83,20 +83,24 @@ public function index(Request $request, bool $mine = false)
     ]);
 }
 
-    public function store(Request $request)
+    private function validatedBooking(Request $request): array
     {
-        // 1. Validate the incoming data
-        $data = $request->validate([
+        return $request->validate([
             'salle_id' => 'required|exists:salles,id',
             'cours_id' => 'required|exists:cours,id',
             'enseignant_id' => 'required|exists:enseignants,id',
             'date' => 'required|date_format:Y-m-d',
-            'heure_debut' => 'required|date_format:H:i',
-            'heure_fin' => 'required|date_format:H:i|after:heure_debut',
+            'heure_debut' => 'bail|required|date_format:H:i|after_or_equal:08:15',
+            'heure_fin' => 'bail|required|date_format:H:i|before_or_equal:18:15|after:heure_debut',
+        ], [
+            'heure_debut.after_or_equal' => 'La réservation ne peut pas commencer avant 08 h 15 (heure de Casablanca).',
+            'heure_fin.before_or_equal' => 'La réservation doit se terminer au plus tard à 18 h 15 (heure de Casablanca).',
         ]);
+    }
 
-
-
+    public function store(Request $request)
+    {
+        $data = $this->validatedBooking($request);
 $user = $request->user();
 
 if ($user->role === 'enseignant') {
@@ -201,14 +205,7 @@ public function update(Request $request, Reservation $reservation)
     }
 
     // 2. Validate the new reservation information
-    $data = $request->validate([
-        'salle_id' => 'required|exists:salles,id',
-        'cours_id' => 'required|exists:cours,id',
-        'enseignant_id' => 'required|exists:enseignants,id',
-        'date' => 'required|date_format:Y-m-d',
-        'heure_debut' => 'required|date_format:H:i',
-        'heure_fin' => 'required|date_format:H:i|after:heure_debut',
-    ]);
+    $data = $this->validatedBooking($request);
 if (
     $user->role === 'enseignant' &&
     (int) $data['enseignant_id'] !== (int) $reservation->enseignant_id

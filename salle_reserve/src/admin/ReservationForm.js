@@ -93,14 +93,14 @@ export default function ReservationForm({ today, reservation, teacherProfile, on
     return <section className="agenda-panel rooms reservation-create" aria-label={title}>
         {notice && <div role="alert" className="rooms-toast">{notice.text}<button onClick={() => setNotice(null)} aria-label="Fermer le message">×</button></div>}
         <form className="rooms-form" onSubmit={submit}><fieldset disabled={busy}>
-            <legend>{title}</legend><p>Indiquez le créneau à l’heure de Casablanca.</p>
+            <legend>{title}</legend><p>Les réservations doivent commencer à 08 h 15 au plus tôt et se terminer à 18 h 15 au plus tard (heure de Casablanca).</p>
             {directories.map(directory => teacherProfile && directory.field === 'enseignant_id' ?
                 <div key={directory.key}><span>Enseignant : {teacherProfile.prenom} {teacherProfile.nom}</span>
                     <input type="hidden" name="enseignant_id" value={teacherProfile.id} />
                     {errors.enseignant_id && <small role="alert">{errors.enseignant_id}</small>}</div> :
                 <DirectorySelect key={directory.key} directory={directory} onExpired={onExpired} current={current[directory.field]} issue={errors[directory.field]} />)}
             {Object.entries(timeFields).map(([key, label]) => <div key={key}><label htmlFor={key}>{label}</label>
-                <input id={key} name={key} type={key === 'date' ? 'date' : 'time'} required min={key === 'date' ? today : undefined}
+                <input id={key} name={key} type={key === 'date' ? 'date' : 'time'} required min={key === 'date' ? today : '08:15'} max={key === 'date' ? undefined : '18:15'}
                     defaultValue={key === 'date' ? reservation?.date ?? today : reservation?.[key].slice(0, 5)} aria-invalid={!!errors[key]} aria-describedby={errors[key] ? `${key}-error` : undefined} />
                 {errors[key] && <small id={`${key}-error`}>{errors[key]}</small>}</div>)}
             <div className="rooms-buttons"><button className="primary">{busy ? 'Enregistrement…' : reservation ? 'Enregistrer les modifications' : 'Créer la réservation'}</button>

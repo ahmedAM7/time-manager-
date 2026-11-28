@@ -285,6 +285,21 @@ class ReservationValidationTest extends TestCase
             ->assertJsonValidationErrors(['salle_id', 'cours_id', 'enseignant_id', 'date', 'heure_debut', 'heure_fin']);
     }
 
+    public function test_create_and_update_must_fit_inside_inclusive_booking_hours(): void
+    {
+        $slot = $this->data(['heure_debut' => '08:15', 'heure_fin' => '18:15']);
+        $id = $this->postJson('/api/reservations', $slot)->assertCreated()->json('reservation.id');
+        $slot['date'] = '2027-03-13';
+        foreach (['heure_debut' => '08:14', 'heure_fin' => '18:16'] as $field => $time) {
+            $outside = array_merge($slot, [$field => $time]);
+            $this->postJson('/api/reservations', $outside)->assertUnprocessable()->assertJsonValidationErrors($field);
+            $this->putJson('/api/reservations/'.$id, $outside)->assertUnprocessable()->assertJsonValidationErrors($field);
+        }
+        $this->assertDatabaseCount('reservations', 1);
+        $this->assertDatabaseHas('reservations', ['id' => $id, 'date' => '2027-03-12']);
+        $this->putJson('/api/reservations/'.$id, $slot)->assertOk();
+    }
+
     public function test_nonexistent_casablanca_clock_change_time_is_rejected(): void
     {
         CarbonImmutable::setTestNow(CarbonImmutable::parse('2026-03-01 00:00:00', 'UTC'));
