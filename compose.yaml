@@ -1,6 +1,8 @@
 services:
   mysql:
     image: mysql:8.0
+    ports:
+      - "127.0.0.1:3307:3306"
     environment:
       MYSQL_DATABASE: salle_reserve
       MYSQL_USER: salle_user

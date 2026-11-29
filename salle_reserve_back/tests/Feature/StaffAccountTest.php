@@ -46,10 +46,15 @@ class StaffAccountTest extends TestCase
         $this->signIn('admin');
         $data = ['username' => 'nouveau', 'password' => 'temporaire123', 'password_confirmation' => 'temporaire123'];
         $url = '/api/comptes/'.$role;
+        $this->postJson($url, $data)->assertUnprocessable()->assertJsonValidationErrors(['nom', 'prenom']);
+        $data += ['nom' => 'Benali', 'prenom' => 'Sara'];
         $this->postJson($url, array_merge($data, ['password_confirmation' => 'different']))->assertUnprocessable();
         $this->postJson($url, $data)->assertCreated()->assertJsonPath('compte.role', $role)->assertJsonMissingPath('compte.password');
         $this->postJson($url, $data)->assertUnprocessable()->assertJsonValidationErrors('username');
         $user = User::where('username', 'nouveau')->firstOrFail();
+        $table = $role === 'admin' ? 'administrateurs' : 'responsables_planning';
+        $this->assertDatabaseHas($table, ['user_id' => $user->id, 'nom' => 'Benali', 'prenom' => 'Sara']);
+        $this->putJson($url.'/'.$user->id, ['nom' => 'Amrani', 'prenom' => 'Sara'])->assertOk()->assertJsonPath('compte.nom', 'Amrani');
         $this->assertTrue(Hash::check($data['password'], $user->password));
         Auth::forgetGuards();
         $this->withToken($user->createToken('new')->plainTextToken)->getJson('/api/dashboard/'.$role)
@@ -63,7 +68,7 @@ class StaffAccountTest extends TestCase
         User::factory()->create(['role' => 'enseignant', 'username' => 'teacher_1']);
         $res = $this->getJson('/api/comptes/responsable?search=_&page=2&per_page=1')->assertOk()
             ->assertJsonPath('pagination.total', 2)->assertJsonCount(1, 'comptes')->assertJsonPath('comptes.0.username', 'beta_2');
-        $this->assertEqualsCanonicalizing(['id', 'username', 'role', 'login_enabled'], array_keys($res->json('comptes.0')));
+        $this->assertEqualsCanonicalizing(['id', 'username', 'role', 'login_enabled', 'nom', 'prenom'], array_keys($res->json('comptes.0')));
     }
 
     public function test_self_protection_and_role_scoping(): void

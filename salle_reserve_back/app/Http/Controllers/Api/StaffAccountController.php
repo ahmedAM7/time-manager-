@@ -13,15 +13,18 @@ use Illuminate\Validation\Rule;
 
 class StaffAccountController extends Controller
 {
+    private const PROFILES = ['admin' => 'administrateur', 'responsable' => 'responsablePlanning'];
+
     private function summary(User $user): array
     {
-        return $user->only(['id', 'username', 'role', 'login_enabled']);
+        $profile = $user->{self::PROFILES[$user->role]};
+        return $user->only(['id', 'username', 'role', 'login_enabled']) + ['nom' => $profile?->nom, 'prenom' => $profile?->prenom];
     }
 
     public function index(Request $request, string $role)
     {
         $filters = $request->validate(['search' => 'sometimes|required|string|max:255']);
-        $query = User::select('id', 'username', 'role', 'login_enabled')->where('role', $role);
+        $query = User::select('id', 'username', 'role', 'login_enabled')->where('role', $role)->with(self::PROFILES[$role]);
         if (isset($filters['search'])) {
             $term = strtr($filters['search'], ['!' => '!!', '%' => '!%', '_' => '!_']);
             $query->whereRaw("username LIKE ? ESCAPE '!'", ['%'.$term.'%']);
@@ -36,13 +39,19 @@ class StaffAccountController extends Controller
     {
         $data = $request->validate([
             'username' => 'required|string|max:255|unique:users,username',
+            'nom' => 'required|string|max:100',
+            'prenom' => 'required|string|max:100',
             'password' => 'required|string|min:8|max:255|confirmed',
             'role' => 'prohibited',
         ]);
-        $user = new User(['username' => $data['username'], 'role' => $role, 'password' => Hash::make($data['password'])]);
-        $user->must_change_password = true;
-        $user->login_enabled = true;
-        $user->save();
+        $user = DB::transaction(function () use ($data, $role) {
+            $user = new User(['username' => $data['username'], 'role' => $role, 'password' => Hash::make($data['password'])]);
+            $user->must_change_password = true;
+            $user->login_enabled = true;
+            $user->save();
+            $user->{self::PROFILES[$role]}()->create(['nom' => $data['nom'], 'prenom' => $data['prenom']]);
+            return $user;
+        });
 
         return response()->json(['message' => 'Compte créé avec succès.', 'compte' => $this->summary($user)], 201);
     }
@@ -65,8 +74,10 @@ class StaffAccountController extends Controller
         return DB::transaction(function () use ($request, $role, $id) {
             $target = $this->lockedTarget($request, $role, $id);
             $data = $request->validate([
-                'username' => ['required_without:login_enabled', 'string', 'max:255', Rule::unique('users')->ignore($target)],
-                'login_enabled' => 'required_without:username|boolean',
+                'username' => ['required_without_all:login_enabled,nom,prenom', 'string', 'max:255', Rule::unique('users')->ignore($target)],
+                'login_enabled' => 'sometimes|required|boolean',
+                'nom' => 'required_with:prenom|string|max:100',
+                'prenom' => 'required_with:nom|string|max:100',
                 'role' => 'prohibited',
             ]);
             if (isset($data['username'])) $target->username = $data['username'];
@@ -80,6 +91,9 @@ class StaffAccountController extends Controller
                 $target->login_enabled = $enabled;
             }
             $target->save();
+            if (isset($data['nom'], $data['prenom'])) {
+                $target->{self::PROFILES[$role]}()->updateOrCreate([], ['nom' => $data['nom'], 'prenom' => $data['prenom']]);
+            }
             return response()->json(['message' => 'Compte mis à jour.', 'compte' => $this->summary($target)]);
         }, 3);
     }

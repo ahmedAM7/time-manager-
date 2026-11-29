@@ -115,6 +115,8 @@ class AuthenticationTest extends TestCase
     {
         $this->artisan('user:create-initial-admin')
             ->expectsQuestion('Administrator username', 'first-admin')
+            ->expectsQuestion('Administrator last name', 'Benali')
+            ->expectsQuestion('Administrator first name', 'Sara')
             ->expectsQuestion('Administrator password (at least 8 characters)', 'secure-password')
             ->expectsQuestion('Confirm password', 'secure-password')
             ->assertExitCode(0);

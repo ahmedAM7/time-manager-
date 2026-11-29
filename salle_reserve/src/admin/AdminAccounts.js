@@ -55,6 +55,8 @@ function AccountDirectory({ role, userId, onRename, onExpired }) {
         {notice && <div className="rooms-toast" role={notice.error ? 'alert' : 'status'}>{notice.text}<button aria-label="Fermer le message" onClick={() => setNotice(null)}>×</button></div>}
         {adding || action?.type === 'edit' ? <form className="rooms-form" onSubmit={submit}><fieldset disabled={busy}>
             <legend>{adding ? addLabel : `Modifier le compte de ${target.username}`}</legend>
+            <label>Nom<input name="nom" required maxLength={100} pattern=".*\S.*" autoComplete="family-name" defaultValue={target?.nom ?? ''} aria-invalid={!!invalid.nom} /></label>
+            <label>Prénom<input name="prenom" required maxLength={100} pattern=".*\S.*" autoComplete="given-name" defaultValue={target?.prenom ?? ''} aria-invalid={!!invalid.prenom} /></label>
             <label>Nom d’utilisateur<input name="username" required maxLength={255} pattern=".*\S.*" autoFocus defaultValue={target?.username} aria-invalid={!!invalid.username} /></label>
             {invalid.username && <small>Choisissez un identifiant unique et non vide.</small>}
             {adding && <><label>Mot de passe temporaire<input name="password" type="password" required minLength={8} maxLength={255} autoComplete="new-password" aria-invalid={!!invalid.password} /></label>
@@ -73,8 +75,8 @@ function AccountDirectory({ role, userId, onRename, onExpired }) {
                 <div className="rooms-buttons"><button>Rechercher</button><button type="button" onClick={() => { setDraft(''); apply(''); }}>Réinitialiser</button></div></form>
             {failed ? <div className="agenda-state"><p role="alert">Impossible de charger les comptes.</p><button onClick={refresh}>Réessayer</button></div> :
                 !list ? <p role="status" className="agenda-state">Chargement des comptes…</p> : !list.comptes.length ? <p className="agenda-state">Aucun compte trouvé.</p> :
-                <table className="agenda-table"><thead><tr><th>Identifiant</th><th>Statut</th><th>Actions</th></tr></thead><tbody>{list.comptes.map(account =>
-                    <tr key={account.id}><td data-label="Identifiant">{account.username}{account.id === userId && ' (vous)'}</td><td data-label="Statut">{account.login_enabled ? 'Actif' : 'Inactif'}</td>
+                <table className="agenda-table"><thead><tr><th>Identifiant</th><th>Nom et prénom</th><th>Statut</th><th>Actions</th></tr></thead><tbody>{list.comptes.map(account =>
+                    <tr key={account.id}><td data-label="Identifiant">{account.username}{account.id === userId && ' (vous)'}</td><td data-label="Nom et prénom">{[account.nom, account.prenom].filter(Boolean).join(' ') || 'À compléter'}</td><td data-label="Statut">{account.login_enabled ? 'Actif' : 'Inactif'}</td>
                         <td data-label="Actions"><div className="rooms-buttons">{(account.id === userId ? ['edit'] : ['edit', account.login_enabled ? 'disable' : 'enable', 'delete']).map(type =>
                             <button key={type} aria-label={`${actions[type]} ${account.username}`} onClick={() => begin(type, account)}>{actions[type]}</button>)}</div></td></tr>)}</tbody></table>}
             {list?.pagination.last_page > 1 && <nav className="agenda-pagination" aria-label="Pagination des comptes"><button disabled={page === 1} onClick={() => setPage(page - 1)}>Précédent</button>
