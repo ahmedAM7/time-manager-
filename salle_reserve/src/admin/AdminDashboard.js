@@ -8,6 +8,7 @@ import ReservationForm from './ReservationForm';
 import AdminTimetable from './AdminTimetable';
 import './AdminDashboard.css';
 import Icon from '../Icon';
+import useCurrentMinute from '../useCurrentMinute';
 
 const timezone = 'Africa/Casablanca';
 const dayFormat = new Intl.DateTimeFormat('fr-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -27,11 +28,7 @@ export default function AdminDashboard({ role = 'admin', username, userId, onRen
         const timer = setTimeout(() => setNotice(null), 6000);
         return () => clearTimeout(timer);
     }, [notice]);
-    const [now, setNow] = useState(() => new Date());
-    useEffect(() => {
-        const timer = window.setInterval(() => setNow(new Date()), 30000);
-        return () => window.clearInterval(timer);
-    }, []);
+    const now = useCurrentMinute();
     const { year, month, day } = Object.fromEntries(dayFormat.formatToParts(now).map(part => [part.type, part.value]));
     const today = `${year}-${month}-${day}`;
     const home = section === 'Tableau de bord';

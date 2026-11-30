@@ -7,12 +7,13 @@ import AdminCourses from '../admin/AdminCourses';
 import AdminSchedule from '../admin/AdminSchedule';
 import TeacherCreate from './TeacherCreate';
 import Icon from '../Icon';
+import useCurrentMinute from '../useCurrentMinute';
 
 const dateFormat = new Intl.DateTimeFormat('fr-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit' });
 const labelFormat = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Africa/Casablanca', dateStyle: 'full' });
 
 export default function TeacherDashboard({ username, onLogout, onExpired, busy, error }) {
-    const [now, setNow] = useState(() => new Date());
+    const now = useCurrentMinute();
     const [menu, setMenu] = useState(false);
     const [section, setSection] = useState('Mes cours du jour');
     const [creating, setCreating] = useState(false);
@@ -23,10 +24,6 @@ export default function TeacherDashboard({ username, onLogout, onExpired, busy, 
         const timer = setTimeout(() => setNotice(''), 6000);
         return () => clearTimeout(timer);
     }, [notice]);
-    useEffect(() => {
-        const timer = setInterval(() => setNow(new Date()), 30000);
-        return () => clearInterval(timer);
-    }, []);
     const { year, month, day } = Object.fromEntries(dateFormat.formatToParts(now).map(part => [part.type, part.value]));
     const today = `${year}-${month}-${day}`;
     const { result, failed, retry, page, setPage } = useReservationPage({ day: today, status: 'confirmee', onExpired, endpoint: '/api/mes-reservations' });

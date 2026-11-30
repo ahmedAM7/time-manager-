@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { request } from '../api';
 import AdminDashboard from './AdminDashboard';
 
@@ -13,6 +13,19 @@ const query = () => new URL(request.mock.calls[request.mock.calls.length - 1][0]
 const show = (role = 'admin') => render(<AdminDashboard role={role} username={role} onExpired={jest.fn()} />);
 
 beforeEach(() => request.mockReset());
+
+test('an open history switches to Terminée at the Casablanca end time and keeps cancellations', async () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-11-24T08:44:59Z'));
+    try {
+        request.mockResolvedValue(page([booking, { ...booking, id: 5, statut: 'annulee' }]));
+        show();
+        fireEvent.click(screen.getByRole('button', { name: 'Historique des réservations' }));
+        await screen.findByText('Confirmée');
+        act(() => jest.advanceTimersByTime(1000));
+        expect(screen.getByText('Terminée')).toBeInTheDocument();
+        expect(screen.getByText('Annulée')).toBeInTheDocument();
+    } finally { jest.useRealTimers(); }
+});
 
 test('uses the Casablanca day across UTC midnight and pages through confirmed bookings', async () => {
     jest.useFakeTimers().setSystemTime(new Date('2026-11-23T23:30:00Z'));

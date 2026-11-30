@@ -8,3 +8,8 @@ export function casablancaMinute(now = new Date()) {
 export function canManage(r, now = casablancaMinute()) {
     return r.statut === 'confirmee' && `${r.date}T${r.heure_debut.slice(0, 5)}` > now;
 }
+
+export function reservationStatusLabel(r, now) {
+    if (r.statut === 'annulee') return 'Annulée';
+    return `${r.date}T${r.heure_fin.slice(0, 5)}` <= now ? 'Terminée' : 'Confirmée';
+}

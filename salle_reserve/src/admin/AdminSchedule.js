@@ -2,7 +2,7 @@ import { useState } from 'react';
 import useReservationPage, { ReservationPages } from './useReservationPage';
 import ReservationForm from './ReservationForm';
 import ReservationCancellation from './ReservationCancellation';
-import { canManage, casablancaMinute } from './reservationAccess';
+import { canManage, casablancaMinute, reservationStatusLabel } from './reservationAccess';
 
 export default function AdminSchedule({ day, today, onExpired, onHistory, onSaved, own = false, readOnly = false }) {
     const [action, setAction] = useState(null);
@@ -43,7 +43,7 @@ export default function AdminSchedule({ day, today, onExpired, onHistory, onSave
             <td data-label="Horaire" className="agenda-time">{r.heure_debut.slice(0, 5)} – {r.heure_fin.slice(0, 5)}</td>
             <td data-label="Salle">{r.salle.nom}</td><td data-label="Cours">{r.cours.nom}</td>
             <td data-label="Enseignant">{r.enseignant.prenom} {r.enseignant.nom}</td>
-            {!day && <td data-label="Statut">{r.statut === 'annulee' ? 'Annulée' : 'Confirmée'}</td>}
+            {!day && <td data-label="Statut">{reservationStatusLabel(r, now)}</td>}
             {!readOnly && <td data-label="Actions">{canManage(r, now) ? <div className="rooms-buttons">
                 <button className="agenda-link" onClick={() => { if (canManage(r)) setAction({ type: 'edit', booking: r }); }}>Modifier</button>
                 <button className="agenda-link" onClick={() => { if (canManage(r)) setAction({ type: 'cancel', booking: r }); }}>Annuler</button>
