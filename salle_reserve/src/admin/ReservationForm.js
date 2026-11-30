@@ -93,7 +93,7 @@ export default function ReservationForm({ today, reservation, teacherProfile, on
     return <section className="agenda-panel rooms reservation-create" aria-label={title}>
         {notice && <div role="alert" className="rooms-toast">{notice.text}<button onClick={() => setNotice(null)} aria-label="Fermer le message">×</button></div>}
         <form className="rooms-form" onSubmit={submit}><fieldset disabled={busy}>
-            <legend>{title}</legend><p>Les réservations doivent commencer à 08 h 15 au plus tôt et se terminer à 18 h 15 au plus tard (heure de Casablanca).</p>
+            <legend>{title}</legend><p>Les réservations doivent commencer à 08 h 15 au plus tôt et se terminer à 18 h 15 au plus tard.</p>
             {directories.map(directory => teacherProfile && directory.field === 'enseignant_id' ?
                 <div key={directory.key}><span>Enseignant : {teacherProfile.prenom} {teacherProfile.nom}</span>
                     <input type="hidden" name="enseignant_id" value={teacherProfile.id} />
